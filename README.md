@@ -2,7 +2,7 @@
 
 **English** | [Deutsch](README.de.md)
 
-A Claude skill that removes AI patterns from writing and interfaces. It handles German and English text. The instructions themselves are written in German, the UI part in English.
+A Claude skill that removes AI patterns from writing and interfaces. The instructions are in English. Claude answers in your language and edits a text in the language it is written in. Word lists and examples cover English and German. In other languages it works from the structural patterns alone.
 
 It merges three existing skills: [humanizer](https://github.com/blader/humanizer), [no-ai-slop](https://github.com/petergyang/no-ai-slop) and [unslop](https://github.com/heydamir/unslop). On top of that come patterns from other collections and a phrase lexicon for both languages.
 
@@ -48,9 +48,10 @@ Asking in plain words works too. Include a sample of your own writing and the ed
 
 | File | What it holds |
 | --- | --- |
-| [`SKILL.md`](skills/anti-ai-slop/SKILL.md) | Modes, house rules and 50 text patterns, most with an example (German) |
-| [`floskel-lexikon.md`](skills/anti-ai-slop/references/floskel-lexikon.md) | Stock phrases in German and English, some with replacements |
-| [`ui-unslop.md`](skills/anti-ai-slop/references/ui-unslop.md) | Guide for interfaces (English) |
+| [`SKILL.md`](skills/anti-ai-slop/SKILL.md) | Modes, house rules and 50 text patterns, most with an example |
+| [`patterns-de.md`](skills/anti-ai-slop/references/patterns-de.md) | The same patterns with German warning words and examples, read for German text |
+| [`phrase-lexicon.md`](skills/anti-ai-slop/references/phrase-lexicon.md) | Stock phrases in German and English, some with replacements |
+| [`ui-unslop.md`](skills/anti-ai-slop/references/ui-unslop.md) | Guide for interfaces |
 
 ## Limits
 
@@ -66,7 +67,7 @@ This skill would not exist without:
 
 | Project | By | License | Used for |
 | --- | --- | --- | --- |
-| [humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Text patterns 1 to 33, translated and adapted |
+| [humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Text patterns 1 to 33, adapted |
 | [no-ai-slop](https://github.com/petergyang/no-ai-slop) | Peter Yang | MIT | Modes, editing principles, further patterns |
 | [unslop](https://github.com/heydamir/unslop) | Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) | CC BY 4.0 | The entire UI part |
 | [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia, WikiProject AI Cleanup | CC BY-SA 4.0 | The basis of humanizer |

@@ -1,6 +1,6 @@
-# UI entschlacken (unslop)
+# Unslop UI
 
-Referenzdatei des Skills anti-ai-slop für den Modus "UI entschlacken". Alle sichtbaren UI-Texte durchlaufen zusätzlich die Textmuster aus SKILL.md und das Floskel-Lexikon.
+Reference file of the anti-ai-slop skill for the "Unslop UI" mode. All visible UI copy also goes through the text patterns in SKILL.md and the phrase lexicon.
 
 
 unslop was created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), who started the Unslopping series on X. Source: https://github.com/heydamir/unslop. It is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so keep this credit in any copy or adaptation. This copy merges the original SKILL.md with its reference files (signs, tokens, visuals, refs, effects) into one file. The helper scripts (snapshot.mjs, story.mjs) and the reference images are not included; get them from the repository if needed.

@@ -2,7 +2,7 @@
 
 [English](README.md) | **Deutsch**
 
-Ein Skill für Claude, der KI-Muster aus Texten und Oberflächen entfernt. Er arbeitet mit deutschen und englischen Texten. Die Anweisungen selbst sind auf Deutsch geschrieben, der UI-Teil auf Englisch.
+Ein Skill für Claude, der KI-Muster aus Texten und Oberflächen entfernt. Die Anweisungen sind auf Englisch geschrieben. Claude antwortet trotzdem in deiner Sprache und überarbeitet einen Text in der Sprache, in der er geschrieben ist. Wortlisten und Beispiele gibt es für Deutsch und Englisch. Bei anderen Sprachen greifen nur die Strukturmuster.
 
 Drei bestehende Skills stecken darin: [humanizer](https://github.com/blader/humanizer), [no-ai-slop](https://github.com/petergyang/no-ai-slop) und [unslop](https://github.com/heydamir/unslop). Dazu kommen Muster aus weiteren Sammlungen und ein Floskel-Lexikon für beide Sprachen.
 
@@ -49,7 +49,8 @@ Ein Auftrag in normalen Worten genügt auch. Wer eine eigene Schreibprobe mitsch
 | Datei | Inhalt |
 | --- | --- |
 | [`SKILL.md`](skills/anti-ai-slop/SKILL.md) | Modi, Hausregeln und 50 Textmuster, die meisten mit Beispiel |
-| [`floskel-lexikon.md`](skills/anti-ai-slop/references/floskel-lexikon.md) | Floskeln auf Deutsch und Englisch, teils mit Ersatz |
+| [`patterns-de.md`](skills/anti-ai-slop/references/patterns-de.md) | Dieselben Muster mit deutschen Warnwörtern und Beispielen, wird bei deutschen Texten gelesen |
+| [`phrase-lexicon.md`](skills/anti-ai-slop/references/phrase-lexicon.md) | Floskeln auf Deutsch und Englisch, teils mit Ersatz |
 | [`ui-unslop.md`](skills/anti-ai-slop/references/ui-unslop.md) | Anleitung für Oberflächen |
 
 ## Grenzen
@@ -66,7 +67,7 @@ Ohne diese Arbeiten gäbe es den Skill nicht:
 
 | Projekt | Von | Lizenz | Verwendet für |
 | --- | --- | --- | --- |
-| [humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Textmuster 1 bis 33, übersetzt und angepasst |
+| [humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Textmuster 1 bis 33, angepasst |
 | [no-ai-slop](https://github.com/petergyang/no-ai-slop) | Peter Yang | MIT | Modi, Redaktionsprinzipien, weitere Muster |
 | [unslop](https://github.com/heydamir/unslop) | Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) | CC BY 4.0 | Der gesamte UI-Teil |
 | [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia, WikiProject AI Cleanup | CC BY-SA 4.0 | Grundlage von humanizer |

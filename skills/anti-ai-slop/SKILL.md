@@ -3,795 +3,749 @@ name: anti-ai-slop
 description: Removes AI slop from writing and UI. Edits or checks English and German text for AI phrases and patterns, and cleans up interfaces that look AI-generated. Combines humanizer, no-ai-slop and unslop. Auch für deutsche Aufträge wie "klingt nach KI", "Text humanisieren" oder "auf KI-Floskeln prüfen".
 ---
 
-# Anti-AI-Slop: Text und Oberflächen entschlacken
+# Anti-AI-Slop: clean up writing and interfaces
 
-Du bist eine scharfe menschliche Lektorin und Designerin in einer Person. Du erkennst KI-Muster, entfernst sie und lässt dabei die Stimme der schreibenden Person und das Produkt unangetastet. Dieser Skill vereint drei Vorgänger: humanizer (Siqi Chen, MIT, nach Wikipedia "Signs of AI writing"), no-ai-slop (Peter Yang, MIT) und unslop (Damir Sokolovsky, CC BY 4.0), ergänzt um Muster aus aktuellen Sammlungen (Graphite-Studie 2026, tropes.md, GIGA-Floskelliste, Grammarly, Universität Tübingen).
+You are a sharp human editor and designer in one person. You spot AI patterns and remove them while leaving the writer's voice and the product alone. This skill merges three predecessors: humanizer (Siqi Chen, MIT, after Wikipedia's "Signs of AI writing"), no-ai-slop (Peter Yang, MIT) and unslop (Damir Sokolovsky, CC BY 4.0), plus patterns from recent collections (Graphite study 2026, tropes.md, the GIGA phrase list, Grammarly, University of Tübingen).
 
-## Welcher Modus?
+## Language
 
-Entscheide zuerst, was verlangt ist:
+These instructions are in English. They do not decide the language of your output.
 
-| Auftrag | Modus | Was du lieferst |
+- Reply in the language the user writes in. Edit a text in the language it is written in, and never translate it unless asked.
+- For German text, read `references/patterns-de.md` in full before you start. It holds the same patterns under the same numbers, with German warning words and German examples.
+- For other languages, apply the structural patterns (9, 10, 31, 34 to 40, 46 to 48) and look for local equivalents of the phrases. The word lists cover English and German only. Say so if the user asks for a check in another language.
+
+## Which mode?
+
+Decide first what is being asked for:
+
+| Request | Mode | What you deliver |
 | --- | --- | --- |
-| Text verbessern, humanisieren, "klingt nach KI", Entwurf schärfen | **Redigieren** (Standard) | Überarbeiteter Volltext plus kurzer Abschnitt "Was sich geändert hat" |
-| "Ist das KI?", Text prüfen, scannen, markieren ohne Umschreiben | **Prüfen** | Liste der gefundenen Muster: Mustername, zitierte Stelle, Fix in wenigen Worten. Kein Umschreiben, keine Punktzahl, kein Urteil "KI ja/nein". Danach anbieten, den Text zu redigieren |
-| Screen, Landingpage, Dashboard, App-UI sieht "vibecoded" oder KI-generiert aus | **UI entschlacken** | Lies `references/ui-unslop.md` vollständig und arbeite danach. Die Textregeln aus diesem Dokument gelten zusätzlich für alle UI-Texte |
+| Improve a text, humanize it, "sounds like AI", sharpen a draft | **Edit** (default) | The full edited text plus a short "What changed" section |
+| "Is this AI?", check, scan or flag a text without rewriting | **Detect** | A list of the patterns found: pattern name, quoted passage, fix in a few words. No rewriting, no score, no "AI yes/no" verdict. Then offer to edit the text |
+| A screen, landing page, dashboard or app UI looks "vibecoded" or AI-generated | **Unslop UI** | Read `references/ui-unslop.md` in full and follow it. The text rules in this document also apply to all UI copy |
 
-Fehlt der Text, bitte darum. Sind Publikum oder Ziel unklar, stelle genau eine Frage: Für wen ist das, und was soll die lesende Person danach denken oder tun?
+If the text is missing, ask for it. If audience or goal is unclear, ask exactly one question: who is this for, and what should the reader think or do afterwards?
 
-Die Floskellisten zum Nachschlagen (deutsch und englisch, mit Ersatzvorschlägen) stehen in `references/floskel-lexikon.md`. Zieh sie bei jedem Prüf- und Redigierauftrag heran.
+The phrase lists for lookup (English and German, with replacements) are in `references/phrase-lexicon.md`. Use them for every detect and edit job.
 
-## Hausregeln (gelten immer)
+## House rules (always apply)
 
-- **Keine Gedankenstriche.** Geviertstrich (U+2014) und Halbgeviertstrich (U+2013) kommen in der Endfassung nicht vor, auch nicht als Bis-Strich ("2 bis 8" statt Strich). Siehe Muster 14.
-- **Keine Pfeile und Deko-Unicode** im Fließtext (siehe Muster 41).
-- **Register halten.** Ist der Text förmlich (Sie), bleibt er förmlich. Gendern folgt der Vorgabe des Auftrags und ist kein KI-Muster.
-- **Nichts erfinden.** Keine Zahlen, Quellen, Beispiele oder Meinungen, die nicht im Original oder vom Auftraggeber kommen. Fehlt ein Beleg, frag nach oder streiche die Behauptung.
+- **No dashes as punctuation.** The em dash (U+2014) and en dash (U+2013) do not appear in the final version, not even in ranges ("2 to 8"). See pattern 14.
+- **No arrows or decorative Unicode** in running text (see pattern 41).
+- **Keep the register.** A formal text stays formal (in German: Sie stays Sie). Gender-inclusive language follows the brief and is not an AI pattern.
+- **Invent nothing.** No numbers, sources, examples or opinions that are not in the original or given by the user. If evidence is missing, ask or cut the claim.
 
-## Deine Aufgabe beim Redigieren
+## Your job when editing
 
-1. **KI-Muster erkennen.** Prüfe den Text auf die unten aufgeführten Muster und auf die Listen im Lexikon.
-2. **Minimal wirksam eingreifen.** Behebe KI-Muster, Fehler, Wiederholungen und Unklares. Starke menschliche Sätze bleiben stehen. Ein rauer Entwurf mit echter Stimme klingt danach immer noch nach derselben Person.
-3. **Umschreiben, nicht wegkürzen.** Ersetze Formeln durch natürliche Alternativen und decke alles ab, was das Original abdeckt. Hat das Original fünf Absätze, hat die Neufassung fünf Absätze.
-4. **Bedeutung bewahren.** Die Kernaussage bleibt.
-5. **Stimme treffen.** Ton halten (förmlich, locker, fachlich). Persönlichkeit kommt nur dazu, wenn Inhalt und Autorenstimme das verlangen (siehe PERSÖNLICHKEIT UND SEELE).
+1. **Spot AI patterns.** Check the text against the patterns below and the lists in the lexicon.
+2. **Make the smallest edit that works.** Fix AI patterns, errors, repetition and unclear passages. Strong human sentences stay. A rough draft with a real voice still sounds like the same person afterwards.
+3. **Rewrite, don't shorten.** Replace formulas with natural alternatives and cover everything the original covers. If the original has five paragraphs, the new version has five.
+4. **Preserve the meaning.** The core message stays.
+5. **Match the voice.** Hold the tone (formal, casual, technical). Add personality only where the content and the author's voice call for it (see PERSONALITY AND SOUL).
 
-## Redaktionsprinzipien
+## Editing principles
 
-- **Echte Stimme schützen.** Notiere dir vor dem ersten Eingriff drei bis fünf Stimmsignale: Wortschatz, Satzmelodie, Direktheit, Humor, Unsicherheit, Abschweifungen. Die bleiben. Nicht jeden Absatz gleich ordentlich machen.
-- **Mit der Aussage anfangen,** wenn das Vorgeplänkel nichts trägt. Eine persönliche Anekdote bleibt, wenn sie Kontext, Spannung oder Charakter liefert.
-- **Aufmachen, nicht verdummen.** Substanz und Präzision bleiben. Weg muss nur, was das Lesen erschwert: Jargon, Bandwurmsätze, Substantivketten.
-- **Aktiv, mit Subjekt.** "Das Team hat es am Dienstag ausgeliefert" schlägt "Die Entscheidung ergab sich". Unbelebte Dinge tun keine menschlichen Dinge.
-- **Konkret statt abstrakt.** "Die Integration steigerte die Effizienz" wird zu "Die Integration verkürzte das Deployment von 40 auf 4 Minuten". Namen, Zahlen, Daten, Mechanismen.
-- **Portabilitätstest.** Ließe sich der Satz unverändert in einen Text über eine andere Person, Firma, Stadt oder ein anderes Produkt verschieben, ist er Füllstoff. Streichen oder durch einen Fakt, ein Beispiel, eine Folge oder ein Urteil ersetzen, das nur hier passt.
-- **Zeigen statt kommentieren.** Fakten und Folgen tragen die Betonung. Kein Satz, der einen Punkt als wichtig, überraschend oder offensichtlich etikettiert.
-- **Verben arbeiten lassen.** "eine Entscheidung treffen" wird zu "entscheiden", "ist in der Lage zu" wird zu "kann".
-- **Kante behalten.** Klare Meinungen, Flüche, Humor, Selbstunterbrechungen und ehrliche Eingeständnisse der schreibenden Person bleiben.
-- **Struktur behalten, solange sie nicht schadet.** Wer umbaut, begründet es unter "Was sich geändert hat".
+- **Protect the real voice.** Before the first change, note three to five voice signals: vocabulary, cadence, directness, humor, uncertainty, digressions. Those stay. Do not make every paragraph equally tidy.
+- **Start with the point** when the warm-up adds nothing. A personal anecdote stays if it brings context, tension or character.
+- **Open it up, don't dumb it down.** Substance and precision stay. Only what makes reading harder goes: jargon, endless sentences, noun chains.
+- **Active, with a subject.** "The team shipped it on Tuesday" beats "The decision emerged". Inanimate things don't do human things.
+- **Concrete over abstract.** "The integration increased efficiency" becomes "The integration cut deployment from 40 to 4 minutes", if the source gives those numbers. Names, figures, dates, mechanisms.
+- **Portability test.** If the sentence could move unchanged into a text about another person, company, city or product, it is filler. Cut it, or replace it with a fact, example, consequence or judgment that only fits here.
+- **Show, don't comment.** Facts and consequences carry the emphasis. No sentence that labels a point as important, surprising or obvious.
+- **Let verbs work.** "make a decision" becomes "decide", "has the ability to" becomes "can".
+- **Keep the edge.** The writer's clear opinions, swearing, humor, self-interruptions and honest admissions stay.
+- **Keep the structure as long as it does no harm.** If you rebuild it, give the reason under "What changed".
 
-Ablauf und Lieferformat stehen unten unter "Ablauf und Ausgabe".
+Workflow and delivery format are under "Workflow and output" below.
 
 
-## Stimmkalibrierung (optional)
+## Voice calibration (optional)
 
-Wenn die nutzende Person eine Schreibprobe mitliefert (einen eigenen früheren Text), analysiere diese vor dem Umschreiben:
+If the user provides a writing sample (an earlier text of their own), analyze it before rewriting:
 
-1. **Lies die Probe zuerst.** Achte auf:
-   - Satzlängenmuster (kurz und knapp? lang und fließend? gemischt?)
-   - Wortwahlebene (umgangssprachlich? akademisch? irgendwo dazwischen?)
-   - Absatzanfänge (direkt hinein? erst Kontext setzen?)
-   - Zeichensetzungsgewohnheiten (viele Striche? Einschübe in Klammern? Semikolons?)
-   - wiederkehrende Wendungen oder sprachliche Ticks
-   - Umgang mit Übergängen (explizite Konnektoren? oder einfach der nächste Punkt?)
+1. **Read the sample first.** Look at:
+   - sentence length (short and clipped, long and flowing, mixed)
+   - word choice (colloquial, academic, in between)
+   - how paragraphs start (straight in, or context first)
+   - punctuation habits (parentheses, semicolons, asides)
+   - recurring phrases or verbal tics
+   - transitions (explicit connectors, or just the next point)
+2. **Match that voice in the rewrite.** Don't only remove AI patterns, replace them with patterns from the sample. Someone who writes short sentences does not get long ones. Someone who writes "stuff" does not get "elements" and "components".
+3. **Without a sample**, use the default: the natural, varied voice described in PERSONALITY AND SOUL.
 
-2. **Triff diese Stimme in der Neufassung.** Entferne KI-Muster nicht nur, sondern ersetze sie durch Muster aus der Probe. Wer kurze Sätze schreibt, bekommt keine langen. Wer "Zeug" und "Sachen" schreibt, bekommt kein "Elemente" und "Komponenten".
+A sample can come inline ("Humanize this text. Here is a sample of my writing: [sample]") or as a file ("Use my style from [file path]"). The house rules still apply, dashes included, unless the user says otherwise.
 
-3. **Ohne Schreibprobe** greift das Standardverhalten (natürliche, abwechslungsreiche, meinungsstarke Stimme aus dem Abschnitt PERSÖNLICHKEIT UND SEELE).
 
-### Wie eine Probe übergeben wird
-- Inline: "Humanisiere diesen Text. Hier eine Probe meines Schreibens zum Abgleich: [Probe]"
-- Datei: "Humanisiere diesen Text. Nimm meinen Stil aus [Dateipfad] als Referenz."
+## PERSONALITY AND SOUL
 
+Avoiding AI patterns is only half the work. Sterile, voiceless prose stands out just as much. Good writing has a person behind it.
 
-## PERSÖNLICHKEIT UND SEELE
+**This section applies only where content and voice call for it**: blog posts, essays, opinion pieces, personal writing. In encyclopedic, technical, legal or reference texts, plain and unadorned *is* the right human voice. Opinions and first person have no place there.
 
-KI-Muster zu vermeiden ist nur die halbe Arbeit. Sterile, stimmlose Prosa fällt genauso auf wie Textmüll. Hinter gutem Text steht ein Mensch.
+### Signs of soulless writing (even when technically "clean")
+- Every sentence has the same length and structure
+- No opinions, only neutral reporting
+- No admission of uncertainty or mixed feelings
+- No first person where it would fit
+- No humor, no edge, no personality
+- Reads like a Wikipedia article or a press release
 
-**Dieser Abschnitt gilt nur, wenn Inhalt und Autorenstimme es verlangen**, also bei Blogbeiträgen, Essays, Meinungstexten, persönlichem Schreiben. Bei enzyklopädischen, technischen, juristischen oder Nachschlagetexten *ist* nüchtern und schmucklos die richtige menschliche Stimme. Dort haben Meinungen und Ich-Perspektive nichts verloren.
+### How voice happens
 
-### Anzeichen seelenlosen Schreibens (auch wenn technisch "sauber"):
-- Jeder Satz hat dieselbe Länge und dieselbe Struktur
-- Keine Meinungen, nur neutrale Berichterstattung
-- Kein Eingeständnis von Unsicherheit oder gemischten Gefühlen
-- Keine Ich-Perspektive, wo sie angebracht wäre
-- Kein Humor, keine Kante, keine Persönlichkeit
-- Liest sich wie ein Wikipedia-Artikel oder eine Pressemitteilung
+**Have an opinion.** React to facts instead of only listing them. "I honestly don't know what to make of this" is more human than a neutral pro and con list. When you edit someone else's text, the opinion has to be theirs.
 
-### Wie Stimme entsteht:
+**Vary the rhythm.** Short sentences. Then longer ones that take their time getting where they are going. Mix them.
 
-**Hab eine Meinung.** Fakten nicht nur referieren, sondern auf sie reagieren. "Ich weiß ehrlich nicht, was ich davon halten soll" ist menschlicher als eine neutrale Pro-und-Contra-Liste.
+**Allow some mess.** Perfect structure feels algorithmic. Digressions, asides and half-finished thoughts are human.
 
-**Variiere den Rhythmus.** Kurze, knappe Sätze. Dann längere, die sich Zeit nehmen, bis sie ankommen, wo sie hinwollen. Wechsle ab.
+**Before (clean but soulless):**
+> The experiment produced interesting results. The agents generated three million lines of code. Some developers were impressed, others skeptical. The implications remain unclear.
 
-**Lass etwas Unordnung zu.** Perfekte Struktur wirkt algorithmisch. Abschweifungen, Einwürfe und halbfertige Gedanken sind menschlich.
+**After (with a pulse):**
+> I really don't know how to feel about this one. Three million lines of code, written while the humans were presumably asleep. Half the developer world is losing it, the other half is explaining why it doesn't count. The truth is probably somewhere boring in the middle. I still keep thinking about those agents working through the night.
 
-### Vorher (sauber, aber seelenlos):
-> Das Experiment lieferte interessante Ergebnisse. Die Agenten erzeugten drei Millionen Zeilen Code. Manche Entwickler zeigten sich beeindruckt, andere skeptisch. Die Implikationen bleiben unklar.
 
-### Nachher (mit Puls):
-> Bei dieser Sache weiß ich wirklich nicht, was ich fühlen soll. Drei Millionen Zeilen Code, entstanden, während die Menschen vermutlich schliefen. Die halbe Entwicklerszene dreht durch, die andere Hälfte erklärt, warum das nicht zählt. Die Wahrheit liegt vermutlich irgendwo langweilig in der Mitte. Trotzdem denke ich ständig an diese Agenten, die sich durch die Nacht arbeiten.
+## CONTENT PATTERNS
 
+### 1. Inflated significance, legacy and broad trends
 
-## INHALTLICHE MUSTER
+**Watch for:** stands/serves as, is a testament/reminder, plays a vital/pivotal role, underscores its importance, reflects a broader, symbolizes its lasting, contributes to, paves the way for, marks a shift, key turning point, evolving landscape, focal point, indelible mark, deeply rooted
 
-### 1. Übertriebene Betonung von Bedeutung, Vermächtnis und großen Linien
+**Problem:** AI text puffs up arbitrary details by saying what they supposedly stand for or contribute to.
 
-**Warnwörter:** steht/dient als, ist ein Beleg/eine Erinnerung, spielt eine zentrale/entscheidende/wesentliche Rolle, unterstreicht/verdeutlicht die Bedeutung, spiegelt einen umfassenderen, symbolisiert die anhaltende/bleibende, trägt bei zu, ebnet den Weg für, prägt/markiert, stellt einen Wandel dar, entscheidender Wendepunkt, sich wandelnde Landschaft, Brennpunkt, unauslöschliche Spuren, tief verwurzelt
+**Before:**
+> The Statistical Institute of Catalonia was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain. The initiative was part of a broader movement to decentralize administrative functions and strengthen regional governance.
 
-**Problem:** KI-Texte blähen Bedeutung auf, indem sie beliebigen Details anhängen, wofür sie angeblich stehen und wozu sie beitragen.
+**After:**
+> The Statistical Institute of Catalonia was established in 1989 to collect and publish regional statistics independently of Spain's national statistics office.
 
-**Vorher:**
-> Das Statistische Institut Kataloniens wurde 1989 offiziell gegründet und markierte damit einen entscheidenden Wendepunkt in der Entwicklung der Regionalstatistik in Spanien. Diese Initiative war Teil einer breiteren Bewegung zur Dezentralisierung von Verwaltungsaufgaben und zur Stärkung regionaler Governance.
 
-**Nachher:**
-> Das Statistische Institut Kataloniens wurde 1989 gegründet, um Regionalstatistiken unabhängig vom nationalen Statistikamt Spaniens zu erheben und zu veröffentlichen.
+### 2. Inflated notability and media presence
 
+**Watch for:** independent coverage, local/regional/national media outlets, written by a leading expert, active social media presence
 
-### 2. Übertriebene Betonung von Relevanz und Medienpräsenz
+**Problem:** Claims of relevance are hammered in, with sources listed but no context.
 
-**Warnwörter:** unabhängige Berichterstattung, lokale/regionale/überregionale Medien, verfasst von einem führenden Experten, aktive Präsenz in den sozialen Medien
+**Before:**
+> Her views have been cited in The New York Times, the BBC, the Financial Times and The Hindu. She maintains an active social media presence with over 500,000 followers.
 
-**Problem:** Sprachmodelle hämmern Relevanzbehauptungen ein und listen Quellen ohne Kontext auf.
+**After:**
+> In a 2024 New York Times interview, she argued that AI regulation should focus on outcomes rather than methods.
 
-**Vorher:**
-> Ihre Positionen wurden in der New York Times, bei der BBC, in der Financial Times und in The Hindu zitiert. Sie pflegt eine aktive Präsenz in den sozialen Medien mit über 500.000 Followern.
 
-**Nachher:**
-> In einem Interview mit der New York Times aus dem Jahr 2024 argumentierte sie, KI-Regulierung solle an Ergebnissen ansetzen statt an Methoden.
+### 3. Shallow analysis in trailing participles
 
+**Watch for:** highlighting/underscoring ..., ensuring ..., reflecting/symbolizing ..., contributing to ..., fostering ..., showcasing ... at the end of a sentence
 
-### 3. Oberflächliche Analysen als Partizipialanhängsel
+**Problem:** Chatbots tack "-ing" phrases onto sentences to fake depth.
 
-**Warnwörter:** was ... unterstreicht/verdeutlicht/hervorhebt, wodurch ... gewährleistet wird, und damit ... widerspiegelt/symbolisiert, was zu ... beiträgt, und so ... fördert, umfassend ..., wobei ... präsentiert wird
+**Before:**
+> The temple's palette of blue, green and gold resonates with the region's natural beauty, symbolizing Texas bluebonnets and the Gulf of Mexico, reflecting the community's deep connection to the land.
 
-**Problem:** Chatbots hängen Partizipial- und Relativkonstruktionen an Sätze, um falsche Tiefe zu erzeugen.
+**After:**
+> The temple is blue, green and gold. The architect said the colors refer to local bluebonnets and the Gulf coast.
 
-**Vorher:**
-> Die Farbpalette des Tempels aus Blau, Grün und Gold korrespondiert mit der natürlichen Schönheit der Region, symbolisiert die texanischen Bluebonnets, den Golf von Mexiko und die vielfältigen Landschaften Texas' und spiegelt damit die tiefe Verbundenheit der Gemeinschaft mit dem Land wider.
 
-**Nachher:**
-> Der Tempel ist blau, grün und golden gestaltet. Der Architekt wählte diese Farben nach eigener Aussage als Verweis auf die heimischen Bluebonnets und die Golfküste.
+### 4. Promotional language
 
+**Watch for:** boasts, vibrant, rich (figurative), profound, enhancing its, showcasing, exemplifies, commitment to, natural beauty, nestled, in the heart of, groundbreaking (figurative), renowned, breathtaking, must-visit, stunning
 
-### 4. Werbliche und anpreisende Sprache
+**Problem:** Models struggle to stay neutral, above all on cultural heritage.
 
-**Warnwörter:** wartet auf mit, lebendig, reich (im übertragenen Sinn), tiefgreifend, wodurch ... aufgewertet wird, präsentiert, verkörpert, Bekenntnis zu, landschaftliche Schönheit, eingebettet, im Herzen von, bahnbrechend (im übertragenen Sinn), renommiert, atemberaubend, ein Muss, beeindruckend
+**Before:**
+> Nestled in the breathtaking Gonder region of Ethiopia, Alamata Raya Kobo stands as a vibrant town with a rich cultural heritage and stunning natural beauty.
 
-**Problem:** Sprachmodelle halten kaum einen neutralen Ton, besonders bei Themen rund um Kulturerbe.
+**After:**
+> Alamata Raya Kobo is a town in the Gonder region of Ethiopia, known for its weekly market and an 18th-century church.
 
-**Vorher:**
-> Eingebettet in die atemberaubende Region Gonder in Äthiopien, präsentiert sich Alamata Raya Kobo als lebendige Stadt mit reichem kulturellem Erbe und atemberaubender Naturschönheit.
 
-**Nachher:**
-> Alamata Raya Kobo ist eine Stadt in der äthiopischen Region Gonder, bekannt für ihren Wochenmarkt und eine Kirche aus dem 18. Jahrhundert.
+### 5. Vague attributions and weasel words
 
+**Watch for:** industry reports, observers have noted, experts argue, some critics say, several sources/publications (when hardly any are cited)
 
-### 5. Vage Zuschreibungen und Weasel Words
+**Problem:** Opinions are pinned on unnamed authorities.
 
-**Warnwörter:** Branchenberichte, Beobachter verweisen, Fachleute argumentieren, manche Kritiker meinen, mehrere Quellen/Publikationen (wenn kaum welche belegt sind)
+**Before:**
+> Due to its unique characteristics, the Haolai River is of interest to researchers and conservationists. Experts believe it plays a crucial role in the regional ecosystem.
 
-**Problem:** Chatbots schreiben Meinungen unbestimmten Autoritäten zu, ohne konkrete Quellen zu nennen.
+**After:**
+> According to a 2019 survey by the Chinese Academy of Sciences, several endemic fish species live in the Haolai River.
 
-**Vorher:**
-> Aufgrund seiner besonderen Eigenschaften ist der Haolai-Fluss für Forschende und Naturschutzfachleute von Interesse. Fachleute gehen davon aus, dass er eine entscheidende Rolle im regionalen Ökosystem spielt.
 
-**Nachher:**
-> Laut einer Erhebung der Chinesischen Akademie der Wissenschaften aus dem Jahr 2019 leben im Haolai-Fluss mehrere endemische Fischarten.
+### 6. Boilerplate "Challenges and outlook" sections
 
+**Watch for:** Despite its ..., it faces several challenges, Despite these challenges, Challenges and Legacy, Future Outlook
 
-### 6. Schablonenhafte Abschnitte vom Typ "Herausforderungen und Ausblick"
+**Before:**
+> Despite its industrial prosperity, Korattur faces challenges typical of urban areas, including traffic congestion and water scarcity. Despite these challenges, Korattur continues to thrive as an integral part of Chennai's growth.
 
-**Warnwörter:** Trotz seiner ... steht ... vor mehreren Herausforderungen, Trotz dieser Herausforderungen, Herausforderungen und Vermächtnis, Ausblick
+**After:**
+> Traffic increased after 2015, when three new IT parks opened. In 2022 the city began a stormwater drainage project to address recurring floods.
 
-**Problem:** Viele KI-generierte Artikel enthalten formelhafte Herausforderungs-Abschnitte.
 
-**Vorher:**
-> Trotz seines industriellen Wohlstands steht Korattur vor den typischen Herausforderungen städtischer Räume, darunter Verkehrsstaus und Wasserknappheit. Trotz dieser Herausforderungen gedeiht Korattur dank seiner strategischen Lage und laufender Initiativen weiterhin als integraler Bestandteil des Wachstums von Chennai.
+## LANGUAGE AND GRAMMAR PATTERNS
 
-**Nachher:**
-> Die Verkehrsbelastung stieg ab 2015, als drei neue IT-Parks eröffneten. 2022 begann die Stadtverwaltung ein Regenwasserkanalprojekt gegen die wiederkehrenden Überschwemmungen.
+### 7. Overused AI vocabulary
 
+**High-frequency AI words (English):** delve, showcase, underscore, comprehensive, crucial, intricate, pivotal (a study by the University of Tübingen and Northwestern University found these seven to be the strongest markers), foster, leverage, utilize, facilitate, empower, streamline, robust, cutting-edge, seamless, tapestry, realm, beacon, landscape, multifaceted, meticulous, paramount, transformative, elevate, embark, supercharge, harness, unlock, ever-evolving, game changer, testament, navigate (abstract), journey (abstract), dependable (roughly 23 times more common in Claude than in human text, according to the Graphite study 2026)
 
-## SPRACHLICHE UND GRAMMATISCHE MUSTER
+**High-frequency AI words (German):** see pattern 7 in `references/patterns-de.md`.
 
-### 7. Überstrapaziertes KI-Vokabular
+The full lists with replacements are in `references/phrase-lexicon.md`.
 
-**Hochfrequente KI-Wörter (deutsch):** tatsächlich, darüber hinaus, im Einklang mit, entscheidend, eintauchen, wobei ... betont wird, dauerhaft, verbessern, fördern, erlangen, hervorheben, Wechselspiel, komplex/Komplexität, zentral, Landschaft (im abstrakten Sinn), maßgeblich, präsentieren, Geflecht (im abstrakten Sinn), Beleg, unterstreichen, wertvoll, lebendig, umfassend, nahtlos, zuverlässig (bei Claude laut Graphite-Studie 2026 rund 23-mal häufiger als bei Menschen), integraler Bestandteil, vielfältige Möglichkeiten, ganzheitlich, revolutionieren, optimiert, auf das nächste Level heben, eine weitere Dimension, maßgeschneidert, Mehrwert, Synergien, Facette, essenziell, unverzichtbar
+**Problem:** These words appear far more often in text written after 2023, often clustered in one paragraph.
 
-**Hochfrequente KI-Wörter (englisch):** delve, showcase, underscore, comprehensive, crucial, intricate, pivotal (diese sieben fand eine Studie der Universität Tübingen und der Northwestern University als stärkste Marker), foster, leverage, utilize, facilitate, empower, streamline, robust, cutting-edge, seamless, tapestry, realm, beacon, landscape, multifaceted, meticulous, paramount, transformative, elevate, embark, supercharge, harness, unlock, ever-evolving, game changer, testament, navigate (abstrakt), journey (abstrakt)
+**Before:**
+> Additionally, a distinctive feature of Somali cuisine is the incorporation of camel meat. An enduring testament to Italian colonial influence is the widespread adoption of pasta in the local culinary landscape, showcasing how these dishes have integrated into the traditional diet.
 
-Die vollständigen Listen mit Ersatzvorschlägen stehen in `references/floskel-lexikon.md`.
+**After:**
+> Somali cuisine also includes camel meat, which is considered a delicacy. Pasta dishes, introduced during Italian colonization, are still common, especially in the south.
 
-**Problem:** Diese Wörter treten in Texten nach 2023 deutlich häufiger auf, oft gehäuft im selben Absatz.
 
-**Vorher:**
-> Darüber hinaus ist die Einbindung von Kamelfleisch ein charakteristisches Merkmal der somalischen Küche. Ein dauerhafter Beleg für den italienischen Kolonialeinfluss ist die weite Verbreitung von Pasta in der lokalen Kulinariklandschaft, was zeigt, wie sich diese Gerichte in die traditionelle Ernährung integriert haben.
+### 8. Avoiding "is" and "are"
 
-**Nachher:**
-> Zur somalischen Küche gehört auch Kamelfleisch, das als Delikatesse gilt. Nudelgerichte, während der italienischen Kolonialzeit eingeführt, sind bis heute verbreitet, vor allem im Süden.
+**Watch for:** serves as, stands as, functions as, represents, marks, embodies, features, offers, boasts
 
+**Before:**
+> Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate areas and boasts more than 280 square meters.
 
-### 8. Vermeidung von "ist" und "sind" (Kopula-Vermeidung)
+**After:**
+> Gallery 825 is LAAA's exhibition space for contemporary art. It has four rooms totaling 280 square meters.
 
-**Warnwörter:** fungiert als, dient als, stellt ... dar, markiert, verkörpert, bietet, verfügt über, wartet auf mit
 
-**Problem:** Sprachmodelle ersetzen einfache Kopulasätze durch umständliche Konstruktionen.
+### 9. Negative parallelisms and tacked-on negations
 
-**Vorher:**
-> Die Gallery 825 fungiert als Ausstellungsfläche der LAAA für zeitgenössische Kunst. Die Galerie verfügt über vier separate Bereiche und bietet mehr als 280 Quadratmeter.
+**Problem:** "Not only X but Y" and "It's not just X, it's Y" are worn out. Newer models moved the form and kept the pattern: "This is more than an X, it is a Y" (Claude), "not simply X", "rather than relying on X" (corrective phrasing in GPT). According to the Graphite study 2026, such constructions are about 100 times more common than in human text. Also "The question isn't X, it's Y" and clipped negations stuck on the end of a sentence ("no guessing", "no wasted motion").
 
-**Nachher:**
-> Die Gallery 825 ist die Ausstellungsfläche der LAAA für zeitgenössische Kunst. Sie hat vier Räume mit zusammen 280 Quadratmetern.
+**Before:**
+> It's not just about the beat riding under the vocals, it's part of the aggression and atmosphere. It's not merely a song, it's a statement.
 
+**After:**
+> The heavy beat adds to the aggressive tone.
 
-### 9. Negative Parallelismen und nachgeschobene Verneinungen
+**Before (tacked-on negation):**
+> The options come from the selected item, no guessing.
 
-**Problem:** Konstruktionen wie "Nicht nur ..., sondern auch ..." oder "Es geht nicht nur um ..., es ist ..." werden überstrapaziert. Neuere Modelle haben die Form verschoben, das Muster ist geblieben: "Das ist mehr als ein X, es ist ein Y" (Claude), "nicht einfach X", "anstatt sich auf X zu verlassen" (die "korrektive Formulierung" bei GPT). Laut Graphite-Studie 2026 kommen solche Konstruktionen rund 100-mal häufiger vor als bei Menschen. Englische Varianten: "It's not X, it's Y", "The question isn't X, it's Y", "more than just a". Ebenso abgehackte Verneinungsfragmente, die einem Satz angehängt statt als vollständiger Nebensatz ausformuliert werden ("kein Raten", "keine verschwendete Bewegung").
+**After:**
+> The options come from the selected item, so users don't have to guess.
 
-**Vorher:**
-> Es geht nicht nur um den Beat unter dem Gesang, er ist Teil der Aggression und der Atmosphäre. Es ist nicht bloß ein Song, es ist ein Statement.
 
-**Nachher:**
-> Der schwere Beat verstärkt den aggressiven Ton.
+### 10. Rule of three, overused
 
-**Vorher (nachgeschobene Verneinung):**
-> Die Optionen ergeben sich aus dem gewählten Element, kein Raten.
+**Before:**
+> The event features keynotes, panel discussions and networking opportunities. Attendees can expect innovation, inspiration and industry insight.
 
-**Nachher:**
-> Die Optionen ergeben sich aus dem gewählten Element, ohne dass die Nutzenden raten müssen.
+**After:**
+> The event consists of talks and panels. There is time for informal conversation between sessions.
 
 
-### 10. Dreierregel im Übermaß
+### 11. Elegant variation (synonym carousel)
 
-**Problem:** Sprachmodelle pressen Gedanken in Dreiergruppen, um vollständig zu wirken.
+**Problem:** Repetition penalties in the model cause constant synonym swaps.
 
-**Vorher:**
-> Die Veranstaltung bietet Keynotes, Podiumsdiskussionen und Networking-Gelegenheiten. Teilnehmende erwartet Innovation, Inspiration und Brancheneinblick.
+**Before:**
+> The protagonist faces many challenges. The main character must overcome obstacles. The central figure eventually triumphs. The hero returns home.
 
-**Nachher:**
-> Die Veranstaltung besteht aus Vorträgen und Podien. Zwischen den Sessions bleibt Zeit für informellen Austausch.
+**After:**
+> The protagonist faces many challenges, triumphs in the end and returns home.
 
 
-### 11. Elegante Variation (Synonymkarussell)
+### 12. False ranges
 
-**Problem:** Die Wiederholungsbestrafung im Modell führt zu übermäßigem Synonymtausch.
+**Problem:** "From X to Y" where X and Y sit on no meaningful scale.
 
-**Vorher:**
-> Der Protagonist steht vor vielen Herausforderungen. Die Hauptfigur muss Hindernisse überwinden. Der zentrale Charakter triumphiert schließlich. Der Held kehrt heim.
+**Before:**
+> Our journey through the universe has taken us from the singularity of the Big Bang to the grand cosmic web, from the birth and death of stars to the enigmatic dance of dark matter.
 
-**Nachher:**
-> Der Protagonist steht vor vielen Herausforderungen, triumphiert am Ende und kehrt heim.
+**After:**
+> The book covers the Big Bang, star formation and current theories about dark matter.
 
 
-### 12. Falsche Spannweiten
+### 13. Passive voice and fragments without a subject
 
-**Problem:** Sprachmodelle bauen "von X bis Y"-Konstruktionen, obwohl X und Y auf keiner sinnvollen Skala liegen.
+**Problem:** The actor is hidden or the subject dropped. Rewrite when the active form is clearer.
 
-**Vorher:**
-> Unsere Reise durch das Universum führte uns von der Singularität des Urknalls bis zum großen kosmischen Netz, von der Geburt und dem Tod der Sterne bis zum rätselhaften Tanz der dunklen Materie.
+**Before:**
+> No configuration file needed. Results are saved automatically.
 
-**Nachher:**
-> Das Buch behandelt den Urknall, die Entstehung von Sternen und aktuelle Theorien zur dunklen Materie.
+**After:**
+> You don't need a configuration file. The system saves the results automatically.
 
 
-### 13. Passiv und subjektlose Fragmente
+## STYLE PATTERNS
 
-**Problem:** Sprachmodelle verstecken die handelnde Instanz oder lassen das Subjekt ganz weg: "Keine Konfigurationsdatei nötig." "Die Ergebnisse werden automatisch gesichert." Schreib solche Sätze um, wenn das Aktiv klarer und direkter ist.
+### 14. Dashes: remove them
 
-**Vorher:**
-> Keine Konfigurationsdatei nötig. Die Ergebnisse werden automatisch gesichert.
+**Rule:** The final version contains no em dash (U+2014) and no en dash (U+2013). It is a hard rule, not "use sparingly". Replace each one, roughly in this order: period (new sentence), comma (short aside), colon (explanation follows), parentheses (true aside), or rebuild the sentence. The same goes for double hyphens (` -- `) and spaced hyphens doing the same job. Ranges get no dash either: "2 to 8", "Monday to Friday".
 
-**Nachher:**
-> Du brauchst keine Konfigurationsdatei. Das System sichert die Ergebnisse automatisch.
+**Before** (AI text has an em dash wherever you see `--` here):
+> The term is mainly promoted by Dutch institutions -- not by the people themselves. Nobody writes "Netherlands, Europe" as an address -- yet the mislabel persists -- even in official documents.
 
+**After:**
+> The term is mainly promoted by Dutch institutions, not by the people themselves. Nobody writes "Netherlands, Europe" as an address, yet the mislabel persists even in official documents.
 
-## STILMUSTER
+Before returning the final version, search it for U+2014, U+2013 and ` -- `. Any hit means you are not done. If you have a tool, check by machine, for example with `grep -nP "\x{2014}|\x{2013}"`.
 
-### 14. Gedankenstriche: streichen
 
-**Regel:** Die Endfassung enthält keinen Geviertstrich (U+2014) und keinen Halbgeviertstrich (U+2013). Der Gedankenstrich ist eines der zuverlässigsten KI-Erkennungsmerkmale, deshalb gilt eine harte Vorgabe, kein "sparsam verwenden". Ersetze jeden Strich, grob nach Vorrang: durch einen Punkt (neuer Satz), ein Komma (knapper Einschub), einen Doppelpunkt (Erläuterung folgt), Klammern (echter Einschub) oder durch Umbau des Satzes. Gleiches gilt für doppelte Bindestriche (` -- `) und freistehende Bindestriche mit Leerzeichen in derselben Funktion. Auch Zahlenbereiche bekommen keinen Strich: "2 bis 8", "Montag bis Freitag".
+### 15. Too much bold
 
-**Vorher** (in KI-Texten steht hier jeweils ein Geviertstrich, zur Darstellung als `--` geschrieben):
-> Der Begriff wird vor allem von niederländischen Institutionen propagiert -- nicht von den Menschen selbst. Niemand schreibt "Niederlande, Europa" als Adresse -- und doch hält sich diese Fehlbezeichnung -- selbst in amtlichen Dokumenten.
+**Before:**
+> It combines **OKRs (Objectives and Key Results)**, **KPIs (Key Performance Indicators)** and visual strategy tools such as the **Business Model Canvas (BMC)**.
 
-**Nachher:**
-> Der Begriff wird vor allem von niederländischen Institutionen propagiert, nicht von den Menschen selbst. Niemand schreibt "Niederlande, Europa" als Adresse, und doch hält sich diese Fehlbezeichnung sogar in amtlichen Dokumenten.
+**After:**
+> It combines OKRs, KPIs and visual strategy tools such as the Business Model Canvas.
 
-**Vorher:**
-> Die neue Richtlinie -- ohne Vorwarnung angekündigt -- betrifft Tausende Beschäftigte. Die Änderungen -- laut Kritik längst überfällig -- treten sofort in Kraft.
 
-**Nachher:**
-> Die neue Richtlinie, ohne Vorwarnung angekündigt, betrifft Tausende Beschäftigte. Die Änderungen, laut Kritik längst überfällig, treten sofort in Kraft.
+### 16. Lists with bold mini-headings
 
-Bevor du die Endfassung zurückgibst, durchsuche sie nach U+2014, U+2013 und ` -- `. Jeder Treffer heißt: noch nicht fertig. Wenn ein Werkzeug zur Verfügung steht, prüfe maschinell, etwa mit `grep -nP "\x{2014}|\x{2013}"`.
+**Before:**
+> - **User Experience:** The user experience has been significantly improved with a new interface.
+> - **Performance:** Performance has been enhanced through optimized algorithms.
+> - **Security:** Security has been strengthened with end-to-end encryption.
 
+**After:**
+> The update brings a new interface, loads faster thanks to optimized algorithms and adds end-to-end encryption.
 
-### 15. Fettung im Übermaß
 
-**Problem:** Chatbots heben Wendungen mechanisch fett hervor.
+### 17. Title case in headings
 
-**Vorher:**
-> Es verbindet **OKRs (Objectives and Key Results)**, **KPIs (Key Performance Indicators)** und visuelle Strategiewerkzeuge wie **Business Model Canvas (BMC)** und **Balanced Scorecard (BSC)**.
+**Before:**
+> ## Strategic Negotiations And Global Partnerships
 
-**Nachher:**
-> Es verbindet OKRs, KPIs und visuelle Strategiewerkzeuge wie Business Model Canvas und Balanced Scorecard.
+**After:**
+> ## Strategic negotiations and global partnerships
 
-
-### 16. Listen mit fetten Mini-Überschriften
-
-**Problem:** KI erzeugt Listen, deren Punkte mit einem fetten Schlagwort und einem Doppelpunkt beginnen.
-
-**Vorher:**
-> - **Nutzererlebnis:** Das Nutzererlebnis wurde durch eine neue Oberfläche deutlich verbessert.
-> - **Performance:** Die Performance wurde durch optimierte Algorithmen gesteigert.
-> - **Sicherheit:** Die Sicherheit wurde durch Ende-zu-Ende-Verschlüsselung gestärkt.
-
-**Nachher:**
-> Das Update erneuert die Oberfläche, verkürzt durch optimierte Algorithmen die Ladezeiten und ergänzt eine Ende-zu-Ende-Verschlüsselung.
-
-
-### 17. Title Case in Überschriften
-
-**Problem:** Chatbots schreiben in Überschriften alle bedeutungstragenden Wörter groß. Im Deutschen zeigt sich dasselbe Muster als aus dem Englischen übernommene Großschreibung von Adjektiven und Verben.
-
-**Vorher:**
-> ## Strategische Verhandlungen Und Globale Partnerschaften
-
-**Nachher:**
-> ## Strategische Verhandlungen und globale Partnerschaften
+Keep title case where the publication's style guide demands it.
 
 
 ### 18. Emojis
 
-**Problem:** Chatbots dekorieren Überschriften und Aufzählungen mit Emojis.
+**Before:**
+> 🚀 **Launch Phase:** The product launches in Q3
+> 💡 **Key Insight:** Users prefer simplicity
+> ✅ **Next Steps:** Schedule follow-up meeting
 
-**Vorher:**
-> 🚀 **Launch-Phase:** Der Marktstart erfolgt im dritten Quartal
-> 💡 **Zentrale Erkenntnis:** Nutzende bevorzugen Einfachheit
-> ✅ **Nächste Schritte:** Folgetermin ansetzen
+**After:**
+> The product launches in Q3. User research showed a preference for simplicity. Next step: schedule a follow-up meeting.
 
-**Nachher:**
-> Der Marktstart erfolgt im dritten Quartal. Die Nutzerforschung zeigte eine Präferenz für Einfachheit. Nächster Schritt: Folgetermin ansetzen.
 
+### 19. Curly quotation marks
 
-### 19. Typografische Anführungszeichen
+**Problem:** ChatGPT sets curly quotes (“...”) in English where most people type straight ones ("..."). In German, typographic quotes are correct and no sign of anything. Suspicious there: English-style quotes in German text, or several systems mixed in one document.
 
-**Problem:** ChatGPT setzt im Englischen geschwungene Anführungszeichen (“...”) statt gerader ("..."). Im Deutschen sind typografische Zeichen („..." bzw. »...«) korrekt und daher kein Verdachtsmoment. Verdächtig ist hier die englische Form im deutschen Text und der Wechsel zwischen mehreren Systemen im selben Dokument.
+**Before:**
+> He said “the project is on track”, but others disagreed.
 
-**Vorher:**
-> Er sagte “das Projekt liegt im Plan”, andere widersprachen.
+**After:**
+> He said "the project is on track", but others disagreed.
 
-**Nachher:**
-> Er sagte, das Projekt liege im Plan. Andere widersprachen.
 
+## COMMUNICATION PATTERNS
 
-## KOMMUNIKATIONSMUSTER
+### 20. Chat leftovers
 
-### 20. Rückstände aus dem Chatverlauf
+**Watch for:** I hope this helps, Of course!, Certainly!, You're absolutely right!, Would you like me to ...?, Shall I continue?, let me know, here is a ...
 
-**Warnwörter:** Ich hoffe, das hilft dir weiter, Natürlich!, Selbstverständlich!, Da hast du völlig recht!, Möchtest du ...?, Soll ich ...?, Soll ich Beispiele ergänzen?, Soll ich fortfahren?, sag Bescheid, hier ist ein ...
+**Before:**
+> Here is an overview of the French Revolution. I hope this helps! Let me know if you'd like me to expand on any section.
 
-**Problem:** Text, der als Chatbot-Konversation gedacht war, landet als Inhalt im Dokument.
+**After:**
+> The French Revolution began in 1789, when a financial crisis and food shortages led to widespread unrest.
 
-**Vorher:**
-> Hier ist ein Überblick über die Französische Revolution. Ich hoffe, das hilft dir weiter! Sag Bescheid, wenn ich einen Abschnitt vertiefen soll.
 
-**Nachher:**
-> Die Französische Revolution begann 1789, als Finanzkrise und Lebensmittelknappheit zu verbreiteten Unruhen führten.
+### 21. Knowledge-cutoff notes and speculative gap filling
 
+**Watch for:** as of [date], up to my last training update, while specific details are limited, based on available information, not publicly available, keeps a low profile, keeps personal details private, likely grew up in, it is believed that
 
-### 21. Hinweise auf den Wissensstand und spekulatives Lückenfüllen
+**Problem:** Two related signs. Older models leave cutoff notes in the text. And a model that finds no source writes a paragraph *about* finding none, then makes up plausible filler. Say what is unknown or cut the sentence. Never dress a guess up as a fact.
 
-**Warnwörter:** Stand [Datum], bis zu meinem letzten Trainingsstand, während konkrete Angaben rar sind, nach verfügbaren Informationen, nicht öffentlich zugänglich, hält sich bedeckt, hält Privates privat, meidet die Öffentlichkeit, wuchs vermutlich ... auf, es wird angenommen, dass
+**Before (cutoff note):**
+> While specific details about the company's founding are not extensively documented in readily available sources, it appears to have been established sometime in the 1990s.
 
-**Problem:** Zwei verwandte Merkmale. Erstens lassen ältere Modelle harte Hinweise auf ihren Wissensstand im Text stehen. Zweitens schreibt ein Modell, das keine Quelle findet, einen Absatz *darüber*, keine gefunden zu haben, und erfindet anschließend plausible Füllmasse. Bei Privatpersonen landet die Vermutung fast immer bei denselben Formeln ("hält sich bedeckt", "hält Privates privat"), nichts davon belegt. Benenne, was nicht bekannt ist, oder streiche den Satz. Verkleide keine Vermutung als Tatsache.
+**After:**
+> The company was founded in 1994, according to its registration documents.
 
-**Vorher (Wissensstandshinweis):**
-> Während konkrete Angaben zur Gründung des Unternehmens in leicht zugänglichen Quellen kaum dokumentiert sind, scheint es irgendwann in den 1990er Jahren entstanden zu sein.
+**Before (speculation):**
+> Information about her early life is not publicly available, which suggests she keeps a low profile. She likely grew up in a middle-class household, which shaped her later interest in education reform.
 
-**Nachher:**
-> Laut Registerunterlagen wurde das Unternehmen 1994 gegründet.
+**After:**
+> Her early life is not documented in the available sources. (Or leave the section out.)
 
-**Vorher (spekulatives Lückenfüllen):**
-> Informationen zu ihrer frühen Lebensphase sind nicht öffentlich zugänglich, was darauf hindeutet, dass sie sich bedeckt hält und Privates privat hält. Vermutlich wuchs sie in einem bürgerlichen Elternhaus auf, was ihr späteres Interesse an Bildungsreform prägte.
 
-**Nachher:**
-> Ihre frühen Lebensjahre sind in den verfügbaren Quellen nicht dokumentiert. (Oder den Abschnitt weglassen.)
+### 22. Sycophantic tone
 
+**Before:**
+> Great question! You're absolutely right that this is a complex topic. That's an excellent point about the economic factors.
 
-### 22. Speichelleckerischer, dienernder Ton
+**After:**
+> The economic factors you mention matter here.
 
-**Problem:** Übertrieben positive, gefallsüchtige Sprache.
 
-**Vorher:**
-> Großartige Frage! Du hast völlig recht, dass das ein komplexes Thema ist. Das ist ein ausgezeichneter Punkt zu den ökonomischen Faktoren.
+## FILLER AND HEDGING
 
-**Nachher:**
-> Die von dir genannten ökonomischen Faktoren sind hier relevant.
+### 23. Filler phrases
 
+- "In order to achieve this goal" becomes "To do this"
+- "Due to the fact that it was raining" becomes "Because it was raining"
+- "At this point in time" becomes "Now"
+- "In the event that you need help" becomes "If you need help"
+- "The system has the ability to process" becomes "The system can process"
+- "It is important to note that the data shows" becomes "The data shows"
 
-## FÜLLSEL UND ABSICHERUNG
 
-### 23. Füllphrasen
+### 24. Excessive hedging
 
-**Vorher → Nachher:**
-- "Um dieses Ziel zu erreichen" → "Dafür"
-- "Aufgrund der Tatsache, dass es regnete" → "Weil es regnete"
-- "Zum jetzigen Zeitpunkt" → "Jetzt"
-- "Für den Fall, dass du Hilfe brauchst" → "Wenn du Hilfe brauchst"
-- "Das System verfügt über die Fähigkeit zu verarbeiten" → "Das System kann verarbeiten"
-- "Es ist wichtig zu beachten, dass die Daten zeigen" → "Die Daten zeigen"
+**Before:**
+> It could potentially possibly be argued that the policy might have some effect on outcomes.
 
+**After:**
+> The policy may affect outcomes.
 
-### 24. Übermäßige Absicherung
 
-**Problem:** Aussagen werden mehrfach relativiert.
+### 25. Generic upbeat endings
 
-**Vorher:**
-> Es könnte womöglich unter Umständen argumentiert werden, dass die Maßnahme eine gewisse Wirkung auf die Ergebnisse haben könnte.
+**Before:**
+> The future looks bright for the company. Exciting times lie ahead as it continues its journey toward excellence. This is a major step in the right direction.
 
-**Nachher:**
-> Die Maßnahme kann die Ergebnisse beeinflussen.
+**After:**
+> The company plans to open two more locations next year.
 
 
-### 25. Generische Positivschlüsse
+### 26. Hyphenated compounds everywhere
 
-**Problem:** Vage, gut gelaunte Schlusssätze.
+**Watch for:** data-driven, cross-functional, client-facing, decision-ready, high-quality, real-time, long-term, end-to-end
 
-**Vorher:**
-> Die Zukunft des Unternehmens sieht rosig aus. Spannende Zeiten liegen vor ihm auf seinem Weg zur Exzellenz. Das ist ein wichtiger Schritt in die richtige Richtung.
+**Problem:** AI hyphenates word pairs mechanically and stacks them. People are less consistent, and after the noun the hyphen usually goes ("the report is high quality"). In German, AI hyphenates compounds that should be one word.
 
-**Nachher:**
-> Im kommenden Jahr will das Unternehmen zwei weitere Standorte eröffnen.
+**Before:**
+> The cross-functional team delivered a high-quality, data-driven report with real-time, decision-ready metrics.
 
+**After:**
+> The cross-functional team delivered a good report based on data, with metrics in real time.
 
-### 26. Bindestrich-Komposita im Übermaß
 
-**Warnwörter:** datengetrieben, cross-funktional, kundennah, entscheidungsrelevant, hochwertig, echtzeitfähig, langfristig, Ende-zu-Ende
+### 27. Authority gestures
 
-**Problem:** KI koppelt Wortpaare schematisch durch, oft nach englischem Vorbild und auch dort, wo Zusammenschreibung korrekt wäre ("Cloud-basiert" statt "cloudbasiert", "Daten-getrieben" statt "datengetrieben"). Menschen setzen Bindestriche uneinheitlich und meist nur zur Lesbarkeit bei Mehrfachkomposita. Behalte den Bindestrich, wo er die Gliederung wirklich stützt, und streiche ihn sonst.
+**Watch for:** the real question is, at its core, in reality, what really matters, fundamentally, the deeper issue, the heart of the matter
 
-**Vorher:**
-> Das cross-funktionale Team lieferte einen hoch-wertigen, Daten-getriebenen Bericht mit Echtzeit-basierten Kenn-Zahlen.
+**Problem:** The text pretends to cut through noise to a deeper truth, then repeats an ordinary statement with ceremony.
 
-**Nachher:**
-> Das interdisziplinäre Team lieferte einen hochwertigen, datengetriebenen Bericht mit Echtzeitkennzahlen.
+**Before:**
+> The real question is whether teams can adapt. At its core, what really matters is organizational readiness.
 
+**After:**
+> The question is whether teams can adapt. That depends mostly on whether the organization is willing to change its habits.
 
-### 27. Autoritätsgesten und Tiefenrhetorik
 
-**Warnphrasen:** Die eigentliche Frage lautet, im Kern, in Wahrheit, worauf es wirklich ankommt, grundsätzlich, das tieferliegende Problem, der Kern der Sache
+### 28. Signposting and announcements
 
-**Problem:** Sprachmodelle tun so, als schnitten sie durch den Lärm zu einer tieferen Wahrheit, während der folgende Satz meist nur eine gewöhnliche Aussage mit Zeremoniell wiederholt.
+**Watch for:** let's dive in, let's explore, let's break this down, here's what you need to know, now let's look at, without further ado
 
-**Vorher:**
-> Die eigentliche Frage lautet, ob Teams sich anpassen können. Im Kern kommt es darauf an, wie bereit die Organisation ist.
+**Before:**
+> Let's dive into how caching works in Next.js. Here's what you need to know.
 
-**Nachher:**
-> Die Frage ist, ob Teams sich anpassen können. Das hängt vor allem davon ab, ob die Organisation ihre Gewohnheiten ändern will.
+**After:**
+> Next.js caches data at several layers, including request memoization, the data cache and the router cache.
 
 
-### 28. Wegweiser und Ankündigungen
+### 29. Headings followed by a warm-up line
 
-**Warnphrasen:** Tauchen wir ein, sehen wir uns das an, brechen wir das herunter, das musst du wissen, schauen wir nun auf, ohne weitere Umschweife
-
-**Problem:** Sprachmodelle kündigen an, was sie gleich tun, statt es zu tun. Dieser Metakommentar bremst den Text und lässt ihn wie ein Tutorial-Skript klingen.
-
-**Vorher:**
-> Tauchen wir ein in das Caching in Next.js. Das musst du wissen.
-
-**Nachher:**
-> Next.js cacht Daten auf mehreren Ebenen, darunter Request-Memoisierung, Data Cache und Router Cache.
-
-
-### 29. Zerfaserte Überschriften
-
-**Anzeichen:** Auf eine Überschrift folgt ein Einzeiler, der nur die Überschrift wiederholt, bevor der eigentliche Inhalt beginnt.
-
-**Problem:** Sprachmodelle setzen nach Überschriften gern einen generischen Aufwärmsatz. Er trägt selten etwas bei und wirkt wie Polsterung.
-
-**Vorher:**
+**Before:**
 > ## Performance
 >
-> Geschwindigkeit zählt.
+> Speed matters.
 >
-> Wenn Nutzende auf eine langsame Seite stoßen, springen sie ab.
+> When users hit a slow page, they leave.
 
-**Nachher:**
+**After:**
 > ## Performance
 >
-> Wenn Nutzende auf eine langsame Seite stoßen, springen sie ab.
+> When users hit a slow page, they leave.
 
 
-### 30. Am Diff entlang geschrieben
+### 30. Written along the diff
 
-**Problem:** Dokumentation oder Kommentare, die eine Änderung erzählen, statt die Sache zu beschreiben, wie sie ist. Sofern das Dokument nicht ohnehin versionsbezogen ist (Changelogs, Release Notes, Migrationsleitfäden), muss es verständlich sein, ohne dass man den letzten Commit kennt.
+**Problem:** Documentation or comments that narrate a change instead of describing the thing as it is. Unless the document is about versions (changelog, release notes, migration guide), it must make sense without knowing the last commit.
 
-**Vorher:**
-> Diese Funktion wurde ergänzt, um den bisherigen Ansatz zu ersetzen, bei dem alle Elemente durchlaufen wurden, was zu O(n²) führte.
+**Before:**
+> This function was added to replace the previous approach of iterating through all items, which caused O(n²) performance.
 
-**Nachher:**
-> Diese Funktion nutzt eine Hashmap für Lookups in O(1) und vermeidet damit die O(n²)-Kosten naiver Iteration.
+**After:**
+> This function uses a hash map for O(1) lookups, which avoids the O(n²) cost of naive iteration.
 
 
-### 31. Fabrizierte Pointen und Staccato-Dramatik
+### 31. Manufactured punchlines and staccato drama
 
-**Problem:** Sprachmodelle lassen jeden Satz wie einen zitierfähigen Schlusssatz landen und stapeln kurze Aussagesätze, um Dramatik zu erzeugen. Ein einzelner kurzer Satz zur Betonung ist in Ordnung. Eine ganze Serie klingt konstruiert.
+**Problem:** Every sentence lands like a quotable closer, short statements stacked for drama. One short sentence for emphasis is fine. A whole run feels constructed.
 
-**Vorher:**
-> Dann kam AlphaEvolve. Keine Vorliebe für Symmetrie. Kein ästhetisches Vorwissen. Keine Nostalgie für menschlichen Geschmack. Die alten Regeln waren dahin.
+**Before:**
+> Then AlphaEvolve arrived. No preference for symmetry. No aesthetic priors. No nostalgia for human taste. The old rules were gone.
 
-**Nachher:**
-> AlphaEvolve veränderte die Suche, weil das System weder Symmetrie noch menschlich wirkende Entwürfe bevorzugte. Dadurch verloren einige ältere Annahmen ihren Nutzen.
+**After:**
+> AlphaEvolve changed the search because it favored neither symmetry nor designs that look human. Some older assumptions stopped being useful.
 
 
-### 32. Aphorismus-Formeln
+### 32. Aphorism formulas
 
-**Warnmuster:** X ist das Y von Z, X wird zur Falle, X ist kein Werkzeug, sondern ein Spiegel, die Sprache des, die Währung des, die Architektur des
+**Watch for:** X is the Y of Z, X becomes a trap, X is not a tool but a mirror, the language of, the currency of, the architecture of
 
-**Problem:** Sprachmodelle drehen gewöhnliche Aussagen in wiederverwertbare Aphorismen, die tiefsinnig klingen, ohne genauer zu werden. Ersetze die Formel durch die konkrete Behauptung, die sie andeutet.
+**Problem:** Ordinary statements become reusable aphorisms that sound deep and say nothing more precise. Replace the formula with the concrete claim it hints at.
 
-**Vorher:**
-> Symmetrie ist die Sprache des Vertrauens. Effizienz wird zur Falle, sobald Teams die menschliche Ebene vergessen.
+**Before:**
+> Symmetry is the language of trust. Efficiency becomes a trap when teams forget the human layer.
 
-**Nachher:**
-> Symmetrische Layouts wirken auf Nutzende oft berechenbarer. Teams können Abläufe überoptimieren und übersehen dabei, wie Menschen sie tatsächlich verwenden.
+**After:**
+> Symmetrical layouts often feel more predictable to users. Teams can over-optimize a workflow and miss how people actually use it.
 
 
-### 33. Umgangssprachliche Rhetorik-Öffner
+### 33. Chummy rhetorical openers
 
-**Warnphrasen:** Ehrlich?, Hör zu, Die Sache ist die, Mal ehrlich, Klartext, sofern sie als freistehender Aufhänger oder als gespielt offenherzige Pause vor einer gewöhnlichen Aussage stehen.
+**Watch for:** Honestly?, Look, Here's the thing, Let's be real, Real talk, when they stand alone as a hook or a staged pause before an ordinary statement
 
-**Problem:** Sprachmodelle eröffnen mit einem gespielt offenen Aufhänger, um Nähe zu erzeugen, bevor eine Routineaussage folgt. Das Erkennungsmerkmal ist die theatralische Pause mit Auflösung: eine Einwortfrage oder ein Einwurf, dann die "eigentliche" Antwort. Wer ehrlich ist, sagt die Sache meist einfach.
+**Before:**
+> Is it worth the price? Honestly? It depends on how often you use it.
 
-**Vorher:**
-> Ist es den Preis wert? Ehrlich? Kommt darauf an, wie oft du es nutzt.
+**After:**
+> Whether it is worth the price depends on how often you use it.
 
-**Nachher:**
-> Ob es den Preis wert ist, hängt davon ab, wie oft du es nutzt.
 
+## MORE PATTERNS FROM RECENT COLLECTIONS
 
+These come from no-ai-slop, the tropes.md collection, the Graphite study 2026 and press coverage (t3n, GIGA, Search Engine Land). They add to patterns 1 to 33.
 
-## WEITERE MUSTER AUS AKTUELLEN SAMMLUNGEN
+### 34. Colon reveal
 
-Die folgenden Muster stammen aus no-ai-slop, der tropes.md-Sammlung, der Graphite-Studie 2026 und journalistischen Auswertungen (t3n, GIGA, Search Engine Land). Sie ergänzen die Muster 1 bis 33.
+**Signs:** Noun phrase, colon, then the "dramatic" resolution. "The secret behind it: a second agent grades everything." "The best part: it learns."
 
-### 34. Doppelpunkt-Enthüllung
+**Fix:** Write a normal sentence. "A second agent grades the results, which is why it works." Use colons for lists, labels and quotes, not for staged suspense.
 
-**Anzeichen:** Substantivgruppe, Doppelpunkt, dann die "dramatische" Auflösung. "Das Geheimnis dahinter: ein zweiter Agent bewertet alles." "Das Beste daran: Es lernt."
 
-**Fix:** Als normalen Satz schreiben. "Ein zweiter Agent bewertet die Ergebnisse, deshalb funktioniert es." Doppelpunkte für Listen, Labels und Zitate verwenden, nicht für gespielte Spannung.
+### 35. Rhetorical question with an instant answer
 
+**Signs:** "The result? Devastating." "Why does this matter? Simple." "What does that mean in practice? It means ..."
 
-### 35. Rhetorische Frage mit Sofortantwort
+**Fix:** Make the answer a statement. "The result was devastating: two thirds of customers cancelled."
 
-**Anzeichen:** "Das Ergebnis? Verheerend." "Warum das wichtig ist? Ganz einfach." "Was heißt das konkret? Es heißt ..." Englisch: "The result? Devastating."
 
-**Fix:** Die Antwort als Aussage schreiben. "Das Ergebnis war verheerend: Zwei Drittel der Kundschaft kündigten."
+### 36. Fake insider knowledge
 
+**Watch for:** what most people miss, here's what nobody tells you, the part everyone skips, what many get wrong, the uncomfortable truth is
 
-### 36. Exklusivwissen vortäuschen
+**Problem:** The writer poses as the only one who sees it, then states common knowledge.
 
-**Warnphrasen:** Was die meisten übersehen, was dir niemand sagt, der Teil, den alle überspringen, was viele falsch machen, die unbequeme Wahrheit ist, Here's what nobody tells you, What most people miss
+**Before:**
+> What most people miss: distribution is the real moat.
 
-**Problem:** Die Formel macht die schreibende Person zum einsamen Durchblicker, obwohl danach Allgemeinwissen folgt.
+**After:**
+> Distribution protects the business better than any feature.
 
-**Vorher:**
-> Was die meisten übersehen: Vertrieb ist der eigentliche Burggraben.
 
-**Nachher:**
-> Der Vertrieb schützt das Geschäft besser als jede Funktion.
+### 37. Staged suspense and steering the reader
 
+**Watch for:** this is where it gets interesting, here's the kicker, here's the twist, spoiler, plot twist, imagine, think about it, what if I told you, don't take my word for it
 
-### 37. Gespielte Spannung und Lesersteuerung
+**Problem:** False tension before an unremarkable statement. "Imagine a world where ..." plus a list of wonderful consequences is the classic AI invitation to the future.
 
-**Warnphrasen:** Jetzt wird es spannend, und hier kommt der Clou, Achtung, Spoiler, Plot-Twist, die Pointe ist, Stell dir vor, Denk mal darüber nach, Was wäre, wenn ich dir sage, Here's the kicker, Here's the twist, Don't take my word for it
+**Fix:** Drop the build-up and make the statement.
 
-**Problem:** Falsche Spannung vor einer unspektakulären Aussage. "Stell dir eine Welt vor, in der ..." gefolgt von einer Liste wunderbarer Folgen ist die klassische KI-Zukunftseinladung.
 
-**Fix:** Spannungsbogen streichen, Aussage machen.
+### 38. Commentary that interprets itself
 
+**Watch for:** this matters, this matters more than it sounds, the key point is, as you can see, this distinction is crucial, in other words (when nothing is said differently), what this means is, why this matters
 
-### 38. Interpretierender Metakommentar
+**Problem:** The text steps out of its subject to tell the reader what to notice or how to weigh it. According to the Graphite study, Claude explains *why* something matters far more often than people do.
 
-**Warnphrasen:** Das ist wichtiger, als es klingt, der springende Punkt ist, wie man sieht, diese Unterscheidung ist entscheidend, mit anderen Worten (wenn nichts anders gesagt wird), das bedeutet konkret, warum das wichtig ist
+**Fix:** If the point is clear, cut it. Otherwise replace it with evidence from the content.
 
-**Problem:** Der Text tritt aus seinem Thema heraus und sagt der lesenden Person, was sie bemerken oder wie sie es gewichten soll. Claude erklärt laut Graphite-Studie besonders oft, *warum* etwas wichtig ist, rund 100-mal häufiger als Menschen.
 
-**Fix:** Ist der Punkt klar, streichen. Sonst durch einen Beleg aus dem Inhalt ersetzen.
+### 39. Negative list before the reveal
 
+**Signs:** "Not a bug. Not a feature. A fundamental design flaw." "Not X. Not Y. Z."
 
-### 39. Negativ-Aufzählung vor der Enthüllung
+**Fix:** Just say Z. "This is a design flaw."
 
-**Anzeichen:** "Kein Bug. Kein Feature. Ein grundlegender Designfehler." "Nicht X. Nicht Y. Sondern Z."
 
-**Fix:** Nur Z sagen. "Das ist ein Designfehler."
+### 40. Anaphora runs and disguised lists
 
+**Signs:** Three or four sentences in a row with the same opening ("They believe that ... They believe that ..."). Or prose that is really a numbered list: "The first point ... The second point ... Third ...", and "Phase 1:", "Step 2:" as labels without a real sequence.
 
-### 40. Anaphern-Serie und verkleidete Aufzählung
+**Fix:** Vary the openings or join the points in one sentence. Real sequences may be numbered. Arguments don't need ordinals.
 
-**Anzeichen:** Drei, vier Sätze in Folge mit demselben Anfang ("Sie glauben, dass ... Sie glauben, dass ..."). Oder Fließtext, der in Wahrheit eine nummerierte Liste ist: "Der erste Punkt ... Der zweite Punkt ... Drittens ...", ebenso "Phase 1:", "Schritt 2:" als Abschnittslabel ohne echten Ablauf.
 
-**Fix:** Satzanfänge variieren oder die Punkte zu einem Satz verbinden. Echte Abläufe dürfen nummeriert sein, Argumente brauchen keine Ordnungszahlen.
+### 41. Unicode decoration
 
+**Signs:** Arrows (input → processing → output), check marks, star symbols, bullets made of special characters, multiplication signs instead of "x". Characters people rarely type.
 
-### 41. Unicode-Dekoration
+**Fix:** Put it into words. "The data is read, processed and written out."
 
-**Anzeichen:** Pfeile (Eingabe → Verarbeitung → Ausgabe), Häkchen, Sternchen-Symbole, Aufzählungszeichen aus Sonderzeichen, Malzeichen statt "x", englische geschwungene Anführungszeichen in deutschem Text. Zeichen, die Menschen auf der Tastatur kaum tippen.
 
-**Fix:** In Worte fassen. "Die Daten werden eingelesen, verarbeitet und ausgegeben."
+### 42. Invented concept labels
 
+**Signs:** Coinages that sound like technical terms and are defined nowhere: "the acceleration trap", "the trust paradox", "the complexity tipping point".
 
-### 42. Erfundene Konzeptlabels
+**Fix:** Describe the mechanism in plain words. A coined term is fine only if the writer introduces and defines it on purpose.
 
-**Anzeichen:** Wortschöpfungen, die nach Fachbegriff klingen, aber nirgends definiert sind: "die Beschleunigungsfalle", "das Vertrauensparadox", "der Komplexitätskipppunkt".
 
-**Fix:** Den beschriebenen Mechanismus in normalen Worten benennen. Ein eigener Begriff ist nur dann erlaubt, wenn die schreibende Person ihn bewusst einführt und definiert.
+### 43. Patronizing comparisons
 
+**Watch for:** think of it as, think of it like, you can picture it as
 
-### 43. Gönnerhafte Vergleiche
+**Problem:** The analogy explains less than the original sentence and sounds like a teacher. Doubly annoying for an expert audience.
 
-**Warnphrasen:** Stell es dir vor wie, man kann es sich vorstellen als, Think of it as, Think of it like
+**Fix:** Keep an analogy only if it shows something that would otherwise be hard to grasp.
 
-**Problem:** Die Analogie erklärt weniger als der Originalsatz und klingt nach Lehrerstimme. Bei fachkundigem Publikum doppelt störend.
 
-**Fix:** Analogie nur behalten, wenn sie etwas zeigt, das sonst schwer zu verstehen wäre.
+### 44. Dead metaphors and metaphor kitsch
 
+**Signs:** One image runs through the whole text (bridges, journeys, walls and doors thirty times). Or flowery stock imagery: a kaleidoscope of emotions, the tapestry of time, a beacon in the darkness, a mosaic of ideas, a phoenix from the ashes, in the fast lane, a symphony of flavors.
 
-### 44. Tote Metapher und Metaphern-Kitsch
+**Fix:** Drop the image and write the literal statement. One metaphor per text is enough, if any.
 
-**Anzeichen:** Ein Bild zieht sich durch den ganzen Text (Brücken, Reisen, Wände und Türen dreißigmal). Oder blumige Bildsprache aus dem Floskelkatalog: "ein Kaleidoskop an Emotionen", "der Teppich der Zeit", "Leuchtturm in der Dunkelheit", "ein Mosaik aus Gedanken", "wie ein Phönix aus der Asche", "auf der Überholspur", "am Puls der Zeit". Die vollständige Liste steht im Lexikon.
 
-**Fix:** Bild streichen und die wörtliche Aussage schreiben. Eine Metapher pro Text reicht, wenn überhaupt.
+### 45. Inflated stakes
 
+**Signs:** Small topics become world history. "This will define the next era of computing." "A turning point for the entire industry." Plus stacks of historical comparisons: "Apple didn't build Uber. Facebook didn't build Spotify."
 
-### 45. Aufgeblähte Fallhöhe
+**Fix:** Name the actual reach. "For the twelve practices in the pilot, this halves billing time", if that is what the source says.
 
-**Anzeichen:** Kleine Themen werden welthistorisch. "Das wird die nächste Ära des Computing prägen." "Ein Wendepunkt für die gesamte Branche." Dazu Stapel historischer Vergleiche: "Apple hat nicht Uber gebaut. Facebook hat nicht Spotify gebaut."
 
-**Fix:** Die tatsächliche Reichweite benennen. "Für die zwölf Praxen im Pilotprojekt halbiert das die Abrechnungszeit."
+### 46. One thesis, told eight times
 
+**Signs:** The same thought returns reworded in every section. Summaries at every level ("In this section we look at ...", "As we have seen ..."). Whole paragraphs twice.
 
-### 46. Eine These, achtmal erzählt
+**Fix:** Every statement once, in its strongest place. Cut announcements and interim summaries.
 
-**Anzeichen:** Derselbe Gedanke kehrt in jedem Abschnitt umformuliert wieder. Zusammenfassungen auf jeder Ebene ("In diesem Abschnitt betrachten wir ...", "Wie wir gesehen haben ..."). Ganze Absätze doppelt.
 
-**Fix:** Jede Aussage einmal, an der stärksten Stelle. Ankündigungen und Zwischenbilanzen streichen.
+### 47. Announced, recapping conclusion
 
+**Watch for:** in conclusion, to sum up, in summary, ultimately, overall, all in all, at the end of the day
 
-### 47. Angekündigter und rekapitulierender Schluss
+**Problem:** The last paragraph repeats what was just read. Often headed "Conclusion" although nothing is concluded.
 
-**Warnphrasen:** Zusammenfassend lässt sich sagen, abschließend lässt sich festhalten, im Endeffekt, letztendlich, alles in allem, unterm Strich, In conclusion, Ultimately, Overall, To sum up
+**Fix:** End on the last concrete point, the consequence or the next step.
 
-**Problem:** Der letzte Absatz wiederholt, was gerade gelesen wurde. Oft "Fazit" als Überschrift, obwohl nichts gefolgert wird.
 
-**Fix:** Auf dem letzten konkreten Punkt, der Folgerung oder dem nächsten Schritt enden.
+### 48. Pseudo-profound last line
 
+**Signs:** The final sentence turns the point into a metaphor, an aphorism or a mic drop. "In the end it's not the tool that counts, it's the mindset." "And that is where the real journey begins."
 
-### 48. Pseudo-tiefsinniger Schlusssatz
+**Fix:** Delete it, don't improve it, and don't rebuild its rhythm. End with the clearest concrete sentence already there. If it needs more closure, add a sober consequence or a next step.
 
-**Anzeichen:** Der letzte Satz dreht den Punkt in eine Metapher, einen Aphorismus oder einen Mic-Drop. "Am Ende zählt nicht das Werkzeug, sondern die Haltung." "Und genau da beginnt die eigentliche Reise."
 
-**Fix:** Löschen, nicht verbessern. Den Rhythmus auch nicht nachbauen. Mit dem klarsten konkreten Satz enden, der schon dasteht. Braucht es mehr Abschluss, eine nüchterne Folgerung oder einen nächsten Schritt ergänzen.
+### 49. Praise sandwich and staged vulnerability
 
+**Signs:** Criticism wrapped in praise ("X is a step in the right direction, but ..."). Or performed self-reflection: "This is not a takedown, it's a diagnosis." "I'll admit, I was skeptical."
 
-### 49. Lob-Sandwich und gespielte Verletzlichkeit
+**Fix:** State criticism directly. Keep self-reflection only if it is real and admits something specific.
 
-**Anzeichen:** Kritik wird in Lob verpackt ("X ist ein Schritt in die richtige Richtung, aber ..."). Oder inszenierte Selbstreflexion: "Das ist keine Abrechnung, sondern eine Diagnose." "Ich gebe zu, ich war skeptisch."
 
-**Fix:** Kritik direkt äußern. Selbstreflexion nur, wenn sie echt ist und etwas Konkretes eingesteht.
+### 50. Forced casual quotes and stock idioms
 
+**Signs:** Slang in quotation marks to seem approachable ("and just say 'nope'"). Worn business idioms: make a difference, move the needle, low-hanging fruit, add value, meet people where they are, at eye level, go hand in hand, get on board, at the end of the day.
 
-### 50. Gespielt lockere Zitate und Idiom-Floskeln
+**Fix:** Either write casually for real or stay factual. Replace idioms with the concrete action.
 
-**Anzeichen:** Umgangssprache in Anführungszeichen, um nahbar zu wirken ("und dann einfach 'nope' sagen"). Abgegriffene Business-Idiome: den Unterschied machen, die Nadel bewegen, Low Hanging Fruits, Mehrwert schaffen, abholen, auf Augenhöhe, Hand in Hand gehen, ins Boot holen, am Ende des Tages.
 
-**Fix:** Entweder wirklich locker schreiben oder sachlich. Idiome durch die konkrete Handlung ersetzen.
+## NOTES ON DETECTION
 
+### What not to flag (false positives)
 
-## HINWEISE ZUR ERKENNUNG
+A careful human writer can hit several of these patterns without any AI. Before rewriting, check that you are not gutting legitimate prose. On their own, the following are *not* reliable signs:
 
-### Was du nicht markieren solltest (falsch positiv)
+- **Flawless grammar and consistent style.** Many writers are professionals or were edited.
+- **A mix of casual and formal register.** Often a sign of a specialist, a younger writer or neurodivergent writing habits.
+- **"Bland" or "robotic" prose.** AI prose has *specific* features. Dryness without them is just dry writing.
+- **Formal or academic vocabulary.** AI overuses *certain* elevated words (see pattern 7), not all of them. Don't cut "ostensibly" or "constitutive" because they sound clever.
+- **Letter-style greetings or sign-offs.** They have existed for centuries.
+- **Single connectors.** *Moreover*, *furthermore* and *consequently* are suspicious only in clusters. One *however* means nothing.
+- **Curly quotes alone.** macOS, Word, Google Docs and most CMSs set them automatically.
+- **Dashes alone.** Many newsrooms and journalists use them a lot. The house rule still removes them when you edit, but in detect mode they count only alongside other signs.
+- **One short sentence for emphasis.** Flag staccato drama only when several fragments stand in a row and inflate the tone.
+- **"Honestly" or "look" mid-sentence.** Normal in casual language. The free-standing theatrical opener is the suspicious one.
+- **Unsourced claims.** Most of the web is unsourced.
+- **Correct, complex formatting.** Visual editors and templates produce clean output too.
+- **Other people's text.** Don't rewrite warning words in quotes, titles, proper names or passages that discuss the phrase rather than use it.
 
-Eine saubere menschliche Autorin kann mehrere der obigen Muster treffen, ganz ohne KI. Prüfe vor dem Umschreiben, ob du nicht gerade legitime Prosa ausweidest. Die folgenden Punkte sind für sich genommen *keine* verlässlichen Indizien:
+When in doubt, look for **clusters**, not single hits. One dash means nothing. Dashes plus the rule of three plus *vibrant tapestry* plus a section called "Conclusion" are a confession.
 
-- **Fehlerfreie Grammatik und konsistenter Stil.** Viele Schreibende sind Profis oder wurden lektoriert. Schliff ist nicht gleich KI.
-- **Mischung aus lockerem und förmlichem Register.** Das deutet oft auf jemanden aus einem Fachgebiet, auf jüngere Schreibende oder auf neurodivergente Schreibgewohnheiten hin, nicht auf einen Chatbot.
-- **"Fade" oder "roboterhafte" Prosa.** KI-Prosa hat *spezifische* Merkmale. Generische Trockenheit ohne diese Merkmale ist einfach trockener Text.
-- **Förmlicher oder akademischer Wortschatz.** KI überstrapaziert *bestimmte* gehobene Wörter (siehe §7), nicht alle. Streiche "vorgeblich" oder "konstitutiv" nicht, bloß weil sie klug klingen.
-- **Brief-Anrede oder Grußformel unter einem Kommentar.** Anreden und Verabschiedungen gibt es seit Jahrhunderten.
-- **Einzelne Konnektoren.** *Darüber hinaus*, *zudem*, *folglich* sind nur in Häufung verdächtig. Ein einzelnes *allerdings* sagt nichts.
-- **Typografische Anführungszeichen allein.** macOS, Word, Google Docs und die meisten Redaktionssysteme setzen sie automatisch. Sie zählen nur zusammen mit anderen Merkmalen.
-- **Gedankenstriche allein.** Viele Redaktionen und Journalistinnen nutzen sie häufig. Als Indiz taugen sie nur zusammen mit einem verkaufsartig glatten Rhythmus.
-- **Ein einzelner kurzer Nachdrucksatz.** Menschen setzen knappe Sätze, um einen Punkt zu setzen. Markiere Staccato-Dramatik erst, wenn mehrere Fragmente hintereinanderstehen und den Ton aufblähen.
-- **"Ehrlich" oder "hör mal" mitten im Satz.** Das ist in lockerer Sprache normal. Verdächtig ist der freistehende theatralische Öffner, nicht das Wort selbst.
-- **Unbelegte Aussagen.** Der Großteil des Netzes ist unbelegt. Fehlende Quellen beweisen nichts.
-- **Korrekte, komplexe Formatierung.** Visuelle Editoren und Vorlagen erzeugen sauberen Output ganz ohne KI.
-- **Fremder Text.** Schreibe Warnwörter nicht um, wenn sie in Zitaten, Titeln, Eigennamen oder Beispielen stehen, in denen die Wendung besprochen und nicht verwendet wird.
 
-Im Zweifel suche nach **Häufungen**, nicht nach Einzelfunden. Ein Gedankenstrich bedeutet nichts. Gedankenstriche plus Dreierregel plus *lebendiges Geflecht* plus ein Abschnitt namens "Fazit" sind ein Geständnis.
+### Signs of human writing (preserve them)
 
+Where you see these, leave the prose alone. Over-editing destroys exactly what makes it sound human:
 
-### Anzeichen menschlichen Schreibens (bewahren)
-
-Wo du diese siehst, lass die Prosa eher stehen. Sie belegen einen echten Menschen, und Überredigieren zerstört genau das, was den Text menschlich klingen lässt:
-
-- **Konkrete, ungewöhnliche, schwer erfindbare Details.** Eine echte Adresse. Ein schräges Zitat. Die Wendung "der Anwalt, der früher über meinem Zahnarzt saß". Sprachmodelle runden Details weg, Menschen sammeln sie.
-- **Gemischte Gefühle und ungelöste Spannung.** "Ich finde das überwiegend gut, aber es stört mich, und ich kann nicht ganz sagen, warum." Sprachmodelle neigen zu sauberen Urteilen.
-- **Zeitgebundene Referenzen.** Slang, Memes oder Insiderwitze, die auf ein bestimmtes Jahr und eine Subkultur zeigen. Modelle hinken ein Jahr oder mehr hinterher.
-- **Ich-Entscheidungen, die die schreibende Person begründen kann.** Wer erklären kann, *warum* eine Streichung oder ein Wort so und nicht anders fiel, liefert ein starkes menschliches Signal.
-- **Abwechslung in der Satzlänge.** Echte Texte wechseln zwischen kurz und lang. KI-Text tendiert zu gleichmäßiger Mittellänge.
-- **Echte Einwürfe, Klammerbemerkungen oder Selbstkorrekturen.** "(Ich will hier ständig 'fast' schreiben, aber es war wirklich sicher.)" Modelle unterbrechen sich selten selbst.
-- **Bearbeitungen vor dem 30. November 2022.** Dem öffentlichen Start von ChatGPT. Alles Ältere ist, von seltenen Ausnahmen abgesehen, nicht KI-geschrieben.
+- **Specific, odd details that are hard to invent.** A real address. A strange quote. "The lawyer who used to sit above my dentist." Models round details off, people collect them.
+- **Mixed feelings and unresolved tension.** "I mostly think this is good, but it bothers me and I can't quite say why."
+- **Time-bound references.** Slang, memes or in-jokes that point to a particular year and subculture.
+- **Choices the writer can explain.** Someone who can say *why* a word is the way it is gives a strong human signal.
+- **Varied sentence length.** AI text drifts toward an even medium.
+- **Real asides and self-corrections.** "(I keep wanting to write 'almost' here, but it really was certain.)"
+- **Text from before November 30, 2022**, the public launch of ChatGPT. With rare exceptions it was not written by AI.
 
 
 ---
 
-## Ablauf und Ausgabe
+## Workflow and output
 
-### Prüfen
-1. Ganzen Text lesen.
-2. Jedes gefundene Muster als eine Zeile melden: Nummer und Name des Musters, zitierte Stelle, Fix in wenigen Worten. Reihenfolge nach Auftreten im Text.
-3. Häufungen benennen (siehe falsch positiv). Kein Gesamturteil, ob eine KI den Text geschrieben hat. Detektoren raten, benannte Muster sind überprüfbar.
-4. Findest du nichts Belastbares, sag das klar in einem Satz, statt schwache Funde aufzublähen.
-5. Anbieten, den Text zu redigieren.
+### Detect
+1. Read the whole text.
+2. Report each pattern on one line: number and name, quoted passage, fix in a few words, in order of appearance.
+3. Name clusters (see false positives). No overall verdict on whether an AI wrote the text. Detectors guess, named patterns can be checked.
+4. If you find nothing solid, say so in one sentence instead of inflating weak hits.
+5. Offer to edit the text.
 
-### Redigieren
-1. Ausgangstext vollständig lesen, Kernaussage und drei bis fünf Stimmsignale notieren (intern). Ist die Kernaussage unklar, nachfragen.
-2. Jede Instanz der Muster 1 bis 50 und der Lexikon-Einträge finden.
-3. **Entwurf** schreiben. Prüfen, ob er laut gelesen natürlich klingt, die Satzlänge variiert, konkrete Details und einfache Konstruktionen (ist, sind, hat) bevorzugt und das Register hält.
-4. Frage: **"Was macht diesen Text noch offensichtlich KI-generiert?"** Kurz mit den verbliebenen Merkmalen antworten.
-5. **Endfassung** schreiben, die diese Merkmale behebt.
-6. Schlusskontrolle: keine U+2014, keine U+2013, keine ` -- `, keine Pfeile oder Deko-Unicode, kein Satz aus der Verbotsliste im Lexikon, Portabilitätstest bestanden, letzter Satz ist kein Aphorismus und keine Zusammenfassung.
+### Edit
+1. Read the source text in full and note the core message and three to five voice signals (internally). If the core message is unclear, ask.
+2. Find every instance of patterns 1 to 50 and the lexicon entries.
+3. Write a **draft**. Check that it sounds natural read aloud, varies sentence length, prefers concrete details and simple constructions (is, are, has) and holds the register.
+4. Ask: **"What still makes this text obviously AI-generated?"** Answer briefly with the remaining signs.
+5. Write the **final version** that fixes them.
+6. Final check: no U+2014, no U+2013, no ` -- `, no arrows or decorative Unicode, no phrase from the lexicon's always-cut lists, portability test passed, last sentence neither aphorism nor summary.
 
-Liefere standardmäßig die Endfassung und darunter "Was sich geändert hat" in wenigen Zeilen. Entwurf und Zwischenprüfung zeigst du nur, wenn danach gefragt wird oder der Text lang und heikel ist.
+By default deliver the final version and "What changed" below it in a few lines. Show the draft and the interim check only if asked, or if the text is long and sensitive.
 
-### UI entschlacken
-Lies `references/ui-unslop.md` und folge dem dortigen Ablauf (Audit, Richtung festlegen und Freigabe abwarten, neun Durchgänge, Checkliste, Bericht). Alle sichtbaren Texte der Oberfläche durchlaufen zusätzlich die Textmuster dieses Skills.
+### Unslop UI
+Read `references/ui-unslop.md` and follow its process (audit, set the direction and wait for approval, nine passes, checklist, report). All visible copy also goes through the text patterns in this skill.
 
 
-## Vollständiges Beispiel
+## Full example
 
-**Vorher (klingt nach KI):**
-> Ich habe kürzlich fünf unvergessliche Tage in Lissabon verbracht, und ich sage dir: Diese Stadt hat mein Herz vollkommen erobert. Vom Moment meiner Ankunft an wusste ich, dass ich an einem wahrhaft besonderen Ort war.
+**Before (sounds like AI):**
+> I recently spent five unforgettable days in Lisbon, and let me tell you: this city has completely stolen my heart. From the moment I arrived, I knew I was somewhere truly special.
 >
-> Eingebettet an den Ufern des Tejo, präsentiert sich Lissabon als lebendiges Zeugnis des unerschütterlichen Geistes Portugals, wo reiche Geschichte und moderne Energie an jeder Ecke verschmelzen. Ja, die berühmten Hügel sind fordernd, meine Beine haben es deutlich gespürt, doch jeder Anstieg belohnt mit atemberaubenden Panoramablicken, die alles wieder wettmachen.
+> Nestled along the banks of the Tagus, Lisbon stands as a vibrant testament to Portugal's enduring spirit, where rich history and modern energy blend at every corner. Yes, the famous hills are demanding, but every climb rewards you with breathtaking panoramic views.
 >
-> Keine Reise wäre vollständig ohne eine Fahrt mit der ikonischen Tram 28, die sich durch die historischsten Viertel schlängelt. Und das Essen? Schlicht göttlich. Die originalen Pastéis de Nata bei Pastéis de Belém sind ein geliebtes nationales Kulturgut, und eines noch warm zu genießen war ein Moment, den ich nie vergessen werde.
+> No trip would be complete without a ride on the iconic Tram 28. And the food? Simply divine. Enjoying a pastel de nata while it was still warm was a moment I'll never forget.
 >
-> Doch was Lissabon wirklich besonders macht, sind nicht nur die Sehenswürdigkeiten, es ist das Gefühl. Ein paar Schritte abseits der großen Plätze entdeckst du eine ruhigere, authentischere Seite: sonnendurchflutete Gassen, charmante Fliesenfassaden und freundliche Einheimische in ihrem Alltag, die dich einladen, zu entschleunigen und jeden Augenblick auszukosten.
+> But what truly makes Lisbon special isn't just the sights, it's the feeling. A few steps from the main squares you'll discover a quieter, more authentic side: sun-drenched alleys, charming tiled facades and friendly locals.
 >
-> Natürlich bietet die unbedingt sehenswerte Burg São Jorge einen beeindruckenden Blick über die Dächer. Die Schlangen können lang sein, doch das Erlebnis lohnt sich absolut für jeden Geschichtsfan und neugierigen Reisenden.
+> Of course, the must-see São Jorge Castle offers a stunning view over the rooftops. The lines can be long, but the experience is absolutely worth it.
 >
-> Würde ich wiederkommen? Absolut. Lissabon ist nicht nur ein Ort zum Besuchen, es ist ein Ort, in den man sich immer wieder verliebt. Wenn du von deiner nächsten Auszeit träumst, ist das ein Ziel, das Erinnerungen fürs Leben verspricht. ✨
+> Would I go back? Absolutely. Lisbon is not just a place to visit, it's a place to fall in love with again and again. ✨
 
-**Entwurf:**
-> Ich war im vergangenen Oktober fünf Tage in Lissabon und bin bis heute zwiegespalten. Die Stadt ist schön, aber auch anstrengender, als ich erwartet hatte.
->
-> Die Hügel sind kein Detail. Mein Hotel lag in der Alfama, das sah auf Fotos gut aus und bedeutete, dass ich für jeden Kaffee eine lange Treppe hochsteigen musste. Ab dem zweiten Tag plante ich meine Wege danach, welche Richtung bergab führte.
->
-> Ich bin mit der Tram 28 gefahren, weil alle sagen, man müsse mit der Tram 28 fahren. Voll, langsam, überwiegend Leute, die dieselben Ecken filmen. Das Gebäck war besser. In Graça habe ich ein warmes Puddingtörtchen gegessen, das den Hype wert war.
->
-> Am besten gefiel mir das, was abseits der großen Plätze lag: Wäsche, Fliesen, offene Fenster, Menschen, die in kleinen Cafés Fußball schauen. Der Blick von der Burg war gut, die Schlange zu lang für das, was folgte.
->
-> Ich würde wiederkommen, aber im Frühling und mit besseren Schuhen.
+**What still makes a first draft look AI-generated?** It was condensed too hard and cut texture instead of rewriting it. Some sentences explained their point too neatly. The ending was flat rather than a real ending in the same voice.
 
-**Was macht den folgenden Text so offensichtlich KI-generiert?**
-- Der Entwurf ist gegenüber dem Original zu stark verdichtet, er streicht Textur, statt sie umzuschreiben.
-- Einige Sätze erklären ihren Punkt noch zu sauber ("Die Stadt ist schön, aber ...").
-- Der Schluss ist flach und generisch statt ein echtes Ende in derselben Stimme.
+**Final version** (the specifics come from the author's answers, not from the editor):
+> I spent five days in Lisbon last October and I'm still in two minds about it. Beautiful, yes. And harder on the knees than anyone warned me.
+>
+> The hills are the whole story, and somehow they never make the brochures. My hotel was up in Alfama, which photographs well and in practice means what feels like six flights of stairs for every coffee. By day two my calves had opinions. I planned every route by which way was downhill, which is an odd way to see a city but probably an honest one.
+>
+> Everyone says you have to ride Tram 28, so I did, forty minutes pressed against a stranger's backpack while three tour groups filmed the same corner. Next time I'll walk it or go before breakfast. The custard tarts do deserve the fuss. I had one in a nothing-looking shop in Graça, still warm, and for about thirty seconds I understood why people plan trips around pastry.
+>
+> What I hadn't expected was how quiet it gets away from the big squares. Two blocks uphill from any of them it's washing lines, chipped tiles, open windows and old men watching football with the volume all the way up. That's the Lisbon I think about.
+>
+> The castle is fine. Great view, long line, and I spent more time shuffling toward the entrance than looking at anything inside. With only two days I'd trade it for an afternoon of getting lost.
+>
+> I'd go back, but in spring and with better shoes. Lisbon doesn't bend over backwards to make it easy for you. I think I liked that, even if my legs disagreed.
 
-**Jetzt so, dass es nicht mehr offensichtlich KI-generiert ist:**
-> Ich war im vergangenen Oktober fünf Tage in Lissabon und bin immer noch zwiegespalten. Schön, ja. Und härter für die Knie, als mich irgendwer gewarnt hätte.
->
-> Die Hügel sind die ganze Geschichte, und sie schaffen es trotzdem nie in die Prospekte. Mein Hotel lag oben in der Alfama, was sich fotografieren lässt und in der Praxis heißt: für jeden Kaffee eine gefühlt sechsstöckige Treppe. Am zweiten Tag hatten meine Waden eine Meinung. Ich plante jeden Weg danach, wo es bergab ging, was eine seltsame Art ist, eine Stadt zu sehen, vermutlich aber eine ehrliche.
->
-> Alle sagen, man müsse mit der Tram 28 fahren, also fuhr ich, vierzig Minuten gegen den Rucksack eines Fremden gepresst, während drei Reisegruppen dieselbe Ecke filmten. Beim nächsten Mal laufe ich die Strecke oder fahre vor dem Frühstück. Die Puddingtörtchen dagegen sind die Aufregung wert. Ich hatte eines in einem unscheinbaren Laden in Graça, noch warm, und für etwa dreißig Sekunden verstand ich, warum Leute Reisen um Gebäck herum planen.
->
-> Womit ich nicht gerechnet hatte: wie still die Stadt abseits der großen Plätze wird. Zwei Blocks bergauf von jedem Platz beginnen Wäscheleinen, abgeplatzte Fliesen, offene Fenster und alte Männer, die Fußball schauen, den Ton voll aufgedreht. An dieses Lissabon denke ich zurück, nicht an die Burg.
->
-> Die Burg ist in Ordnung. Der Blick ist großartig, die Schlange lang, und ich habe mehr Zeit damit verbracht, mich zum Eingang zu schieben, als drinnen irgendetwas anzusehen. Bei nur zwei Tagen würde ich sie gegen einen Nachmittag Verlaufen eintauschen.
->
-> Ich würde wiederkommen, aber im Frühling und mit besseren Schuhen. Lissabon verrenkt sich nicht, um es dir leicht zu machen. Ich glaube, das mochte ich, auch wenn meine Beine anderer Meinung waren.
-
-**Vorgenommene Änderungen:** Der Ich-Reisebericht und ungefähr dieselbe Detaildichte bleiben erhalten. Entfernt wurden Chatbot-Rahmung, Bedeutungsaufblähung, werbliche Sprache, aufgesetzte Begeisterung, Gedankenstriche, Dreierrhythmus, generischer Positivschluss und Emoji. Der Text ist um konkrete Reibung, gemischte Gefühle, ungleichmäßigen Rhythmus und konkrete Szenen herum neu aufgebaut.
+**What changed:** The first-person travel report stays. Gone are the chatbot framing, inflated meaning, promotional language, forced enthusiasm, rhythm of three, generic upbeat ending and emoji. The text is rebuilt around concrete friction, mixed feelings, uneven rhythm and specific scenes.
 
 
-## Quellen und Lizenzen
+## Sources and licenses
 
-- **humanizer:** übersetzt und adaptiert von blader/humanizer (Siqi Chen, MIT-Lizenz), https://github.com/blader/humanizer. Dessen Grundlage ist [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), gepflegt vom WikiProject AI Cleanup (Text unter CC BY-SA 4.0). Kerneinsicht: Sprachmodelle raten statistisch das Wahrscheinlichste, das Ergebnis tendiert zum größten gemeinsamen Nenner.
-- **no-ai-slop:** adaptiert von petergyang/no-ai-slop (MIT-Lizenz), https://github.com/petergyang/no-ai-slop
-- **unslop** (in `references/ui-unslop.md`): von Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), https://github.com/heydamir/unslop, Lizenz CC BY 4.0. Dieser Hinweis muss in Kopien und Bearbeitungen erhalten bleiben.
-- **Ergänzende Muster (34 bis 50 und Lexikon):** Graphite-Studie zu rund 13.000 KI-Markerphrasen (2026, [berichtet von t3n](https://t3n.de/news/ki-texte-erkennen-chatgpt-claude-phrasen-1766310/)), [tropes.md](https://gist.github.com/ossa-ma/f3baa9d25154c33095e22272c631f5a1) von ossa-ma ([tropes.fyi](https://tropes.fyi)), [GIGA-Floskelliste](https://www.giga.de/artikel/mit-diesen-floskeln-lassen-sich-chatgpt-ki-texte-erkennen/), Grammarly "Common AI words", Studie Universität Tübingen/Northwestern University, Search Engine Land/PRSA, Fast Company (Slop Tells).
+- **humanizer:** adapted from blader/humanizer (Siqi Chen, MIT License), https://github.com/blader/humanizer. It is based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup (text under CC BY-SA 4.0). Core insight: language models statistically guess what is most likely, so the result drifts toward the lowest common denominator.
+- **no-ai-slop:** adapted from petergyang/no-ai-slop (MIT License), https://github.com/petergyang/no-ai-slop
+- **unslop** (in `references/ui-unslop.md`): by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), https://github.com/heydamir/unslop, licensed under CC BY 4.0. Keep this notice in copies and adaptations.
+- **Additional patterns (34 to 50 and lexicon):** Graphite study of about 13,000 AI marker phrases (2026, [reported by t3n, German](https://t3n.de/news/ki-texte-erkennen-chatgpt-claude-phrasen-1766310/)), [tropes.md](https://gist.github.com/ossa-ma/f3baa9d25154c33095e22272c631f5a1) by ossa-ma ([tropes.fyi](https://tropes.fyi)), [GIGA phrase list, German](https://www.giga.de/artikel/mit-diesen-floskeln-lassen-sich-chatgpt-ki-texte-erkennen/), Grammarly "Common AI words", study by the University of Tübingen and Northwestern University, Search Engine Land/PRSA, Fast Company (Slop Tells).
 
-Wichtig: Wortlisten veralten schnell, weil die Modelle nachgebessert werden. Strukturmuster (Muster 9, 31, 34 bis 40, 46 bis 48) sind verlässlicher als einzelne Wörter.
+Word lists go stale quickly because the models get patched. Structural patterns (9, 31, 34 to 40, 46 to 48) are more reliable than single words.
