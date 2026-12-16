@@ -1,80 +1,80 @@
-# Anti-KI-Slop
+# Anti-AI-Slop
 
-**Deutsch** | [English](README.en.md)
+**English** | [Deutsch](README.de.md)
 
-Ein Skill für Claude, der KI-Muster aus Texten und Oberflächen entfernt. Er arbeitet mit deutschen und englischen Texten. Die Anweisungen selbst sind auf Deutsch geschrieben, der UI-Teil auf Englisch.
+A Claude skill that removes AI patterns from writing and interfaces. It handles German and English text. The instructions themselves are written in German, the UI part in English.
 
-Drei bestehende Skills stecken darin: [humanizer](https://github.com/blader/humanizer), [no-ai-slop](https://github.com/petergyang/no-ai-slop) und [unslop](https://github.com/heydamir/unslop). Dazu kommen Muster aus weiteren Sammlungen und ein Floskel-Lexikon für beide Sprachen.
+It merges three existing skills: [humanizer](https://github.com/blader/humanizer), [no-ai-slop](https://github.com/petergyang/no-ai-slop) and [unslop](https://github.com/heydamir/unslop). On top of that come patterns from other collections and a phrase lexicon for both languages.
 
-## Drei Modi
+## Three modes
 
-| Modus | Beispielauftrag | Ergebnis |
+| Mode | Example request | Result |
 | --- | --- | --- |
-| Redigieren (Standard) | "Das klingt nach KI, überarbeite es" | Überarbeiteter Volltext und eine kurze Liste der Änderungen |
-| Prüfen | "Markiere KI-Muster, schreib nichts um" | Mustername, zitierte Stelle, Vorschlag zur Korrektur |
-| UI entschlacken | "Diese Landingpage sieht vibecoded aus" | Audit, Gestaltungsrichtung zur Freigabe, dann neun Durchgänge am Code |
+| Edit (default) | "This sounds like AI, rework it" | The full edited text and a short list of changes |
+| Detect | "Flag AI patterns, don't rewrite" | Pattern name, quoted passage, suggested fix |
+| Unslop UI | "This landing page looks vibecoded" | An audit, a design direction for you to approve, then nine passes over the code |
 
-Vorher:
+Before:
 
-> Die Gallery 825 fungiert als Ausstellungsfläche der LAAA für zeitgenössische Kunst. Die Galerie verfügt über vier separate Bereiche und bietet mehr als 280 Quadratmeter.
+> Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate areas and boasts more than 280 square meters.
 
-Nachher:
+After:
 
-> Die Gallery 825 ist die Ausstellungsfläche der LAAA für zeitgenössische Kunst. Sie hat vier Räume mit zusammen 280 Quadratmetern.
+> Gallery 825 is LAAA's exhibition space for contemporary art. It has four rooms totaling 280 square meters.
 
 ## Installation
 
 **Claude Code**
 
 ```bash
-git clone https://github.com/CS15801/anti-ki-slop.git
+git clone https://github.com/CS15801/anti-ai-slop.git
 mkdir -p ~/.claude/skills
-cp -r anti-ki-slop/skills/anti-ki-slop ~/.claude/skills/
+cp -r anti-ai-slop/skills/anti-ai-slop ~/.claude/skills/
 ```
 
-**Claude im Web oder in der Desktop-App**
+**Claude on the web or in the desktop app**
 
-Repo als ZIP herunterladen und entpacken. Den Ordner `skills/anti-ki-slop` einzeln wieder als ZIP packen und in den Einstellungen als Skill hochladen.
+Download the repo as a ZIP and unpack it. Zip the `skills/anti-ai-slop` folder on its own and upload that as a skill in the settings.
 
-## Verwendung
+## Usage
 
 ```
-/anti-ki-slop Überarbeite diesen Text: [Text]
+/anti-ai-slop Edit this text: [text]
 ```
 
-Ein Auftrag in normalen Worten genügt auch. Wer eine eigene Schreibprobe mitschickt, bekommt die Überarbeitung in diesem Stil.
+Asking in plain words works too. Include a sample of your own writing and the edit will follow that style.
 
-## Inhalt
+## Contents
 
-| Datei | Inhalt |
+| File | What it holds |
 | --- | --- |
-| [`SKILL.md`](skills/anti-ki-slop/SKILL.md) | Modi, Hausregeln und 50 Textmuster, die meisten mit Beispiel |
-| [`floskel-lexikon.md`](skills/anti-ki-slop/references/floskel-lexikon.md) | Floskeln auf Deutsch und Englisch, teils mit Ersatz |
-| [`ui-unslop.md`](skills/anti-ki-slop/references/ui-unslop.md) | Anleitung für Oberflächen |
+| [`SKILL.md`](skills/anti-ai-slop/SKILL.md) | Modes, house rules and 50 text patterns, most with an example (German) |
+| [`floskel-lexikon.md`](skills/anti-ai-slop/references/floskel-lexikon.md) | Stock phrases in German and English, some with replacements |
+| [`ui-unslop.md`](skills/anti-ai-slop/references/ui-unslop.md) | Guide for interfaces (English) |
 
-## Grenzen
+## Limits
 
-Der Skill stellt nicht fest, ob eine KI den Text geschrieben hat. Er benennt Muster, und die kommen auch bei Menschen vor. Ein einzelner Treffer beweist nichts.
+The skill does not tell you whether an AI wrote a text. It names patterns, and people use those too. A single hit proves nothing.
 
-Gedankenstriche streicht er immer. Das ist eine Hausregel, keine Grammatik. Wer sie behalten will, ändert Muster 14 und die Hausregeln in `SKILL.md` sowie Abschnitt 11 im Lexikon.
+It always removes em and en dashes. That is a house rule, not grammar. To keep them, change pattern 14 and the house rules in `SKILL.md`, plus section 11 of the lexicon.
 
-Wortlisten veralten, weil sich die Modelle ändern. Ergänzungen gern als Issue oder Pull Request.
+Word lists go stale as models change. Additions are welcome as issues or pull requests.
 
-## Quellen
+## Credits
 
-Ohne diese Arbeiten gäbe es den Skill nicht:
+This skill would not exist without:
 
-| Projekt | Von | Lizenz | Verwendet für |
+| Project | By | License | Used for |
 | --- | --- | --- | --- |
-| [humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Textmuster 1 bis 33, übersetzt und angepasst |
-| [no-ai-slop](https://github.com/petergyang/no-ai-slop) | Peter Yang | MIT | Modi, Redaktionsprinzipien, weitere Muster |
-| [unslop](https://github.com/heydamir/unslop) | Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) | CC BY 4.0 | Der gesamte UI-Teil |
-| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia, WikiProject AI Cleanup | CC BY-SA 4.0 | Grundlage von humanizer |
+| [humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Text patterns 1 to 33, translated and adapted |
+| [no-ai-slop](https://github.com/petergyang/no-ai-slop) | Peter Yang | MIT | Modes, editing principles, further patterns |
+| [unslop](https://github.com/heydamir/unslop) | Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) | CC BY 4.0 | The entire UI part |
+| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia, WikiProject AI Cleanup | CC BY-SA 4.0 | The basis of humanizer |
 
-Weitere Muster und Wörter stammen aus [tropes.md](https://gist.github.com/ossa-ma/f3baa9d25154c33095e22272c631f5a1) von ossa-ma, der Graphite-Studie 2026 ([Bericht bei t3n](https://t3n.de/news/ki-texte-erkennen-chatgpt-claude-phrasen-1766310/)) und der [Floskelliste von GIGA](https://www.giga.de/artikel/mit-diesen-floskeln-lassen-sich-chatgpt-ki-texte-erkennen/). Die übrigen Quellen stehen am Ende von `SKILL.md`.
+More patterns and words come from [tropes.md](https://gist.github.com/ossa-ma/f3baa9d25154c33095e22272c631f5a1) by ossa-ma, the 2026 Graphite study ([t3n report, German](https://t3n.de/news/ki-texte-erkennen-chatgpt-claude-phrasen-1766310/)) and the [GIGA phrase list](https://www.giga.de/artikel/mit-diesen-floskeln-lassen-sich-chatgpt-ki-texte-erkennen/). The remaining sources are listed at the end of `SKILL.md`.
 
-Dieses Repo ist kein offizieller Ableger der genannten Projekte.
+This repo is not affiliated with any of these projects.
 
-## Lizenz
+## License
 
-Eigene Teile: [MIT](LICENSE). `ui-unslop.md` steht unter CC BY 4.0, aus Wikipedia übernommene Passagen unter CC BY-SA 4.0. Alle Hinweise: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Original parts: [MIT](LICENSE). `ui-unslop.md` is under CC BY 4.0, passages taken from Wikipedia under CC BY-SA 4.0. All notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
