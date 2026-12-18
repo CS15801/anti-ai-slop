@@ -6,6 +6,24 @@ A Claude skill that removes AI patterns from writing and interfaces. The instruc
 
 It merges three existing skills: [humanizer](https://github.com/blader/humanizer), [no-ai-slop](https://github.com/petergyang/no-ai-slop) and [unslop](https://github.com/heydamir/unslop). On top of that come patterns from other collections and a phrase lexicon for both languages.
 
+## Before and after
+
+Prompt: *"Write two sentences for our water bottle: steel, 750 ml, keeps drinks cold for 24 hours, dishwasher safe."*
+
+Without the skill:
+
+> Elevate your hydration game with our sleek, eco-friendly bottle, the perfect companion for every adventure. Crafted with precision, it seamlessly blends style and functionality to keep your drinks ice-cold for a full 24 hours.
+
+With the skill:
+
+> A 750 ml steel bottle that keeps drinks cold for 24 hours. It goes in the dishwasher.
+
+Same facts, no "elevate", no "seamlessly", no "perfect companion". The examples are written to illustrate typical output, not copied from one specific run.
+
+## Installation
+
+**Claude app (web, desktop):** download [anti-ai-slop.zip](https://github.com/CS15801/anti-ai-slop/raw/main/dist/anti-ai-slop.zip) and upload it as a skill in Claude's settings. **Claude Code:** run `git clone --depth 1 https://github.com/CS15801/anti-ai-slop.git && mkdir -p ~/.claude/skills && cp -r anti-ai-slop/skills/anti-ai-slop ~/.claude/skills/`. Then type `/anti-ai-slop` or just ask Claude to remove the AI tone.
+
 ## Three modes
 
 | Mode | Example request | Result |
@@ -14,27 +32,11 @@ It merges three existing skills: [humanizer](https://github.com/blader/humanizer
 | Detect | "Flag AI patterns, don't rewrite" | Pattern name, quoted passage, suggested fix |
 | Unslop UI | "This landing page looks vibecoded" | An audit, a design direction for you to approve, then nine passes over the code |
 
-Before:
+Edit mode on an existing draft:
 
-> Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate areas and boasts more than 280 square meters.
-
-After:
-
-> Gallery 825 is LAAA's exhibition space for contemporary art. It has four rooms totaling 280 square meters.
-
-## Installation
-
-**Claude Code**
-
-```bash
-git clone https://github.com/CS15801/anti-ai-slop.git
-mkdir -p ~/.claude/skills
-cp -r anti-ai-slop/skills/anti-ai-slop ~/.claude/skills/
-```
-
-**Claude on the web or in the desktop app**
-
-Download the repo as a ZIP and unpack it. Zip the `skills/anti-ai-slop` folder on its own and upload that as a skill in the settings.
+> **Before:** Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate areas and boasts more than 280 square meters.
+>
+> **After:** Gallery 825 is LAAA's exhibition space for contemporary art. It has four rooms totaling 280 square meters.
 
 ## Usage
 

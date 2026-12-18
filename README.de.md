@@ -6,6 +6,24 @@ Ein Skill für Claude, der KI-Muster aus Texten und Oberflächen entfernt. Die A
 
 Drei bestehende Skills stecken darin: [humanizer](https://github.com/blader/humanizer), [no-ai-slop](https://github.com/petergyang/no-ai-slop) und [unslop](https://github.com/heydamir/unslop). Dazu kommen Muster aus weiteren Sammlungen und ein Floskel-Lexikon für beide Sprachen.
 
+## Vorher und nachher
+
+Prompt: *"Schreib zwei Sätze zu unserer Trinkflasche: Edelstahl, 750 ml, hält 24 Stunden kalt, spülmaschinenfest."*
+
+Ohne den Skill:
+
+> Hebe dein Trinkerlebnis auf ein neues Level mit unserer eleganten, nachhaltigen Flasche, dem perfekten Begleiter für jedes Abenteuer. Mit viel Liebe zum Detail gefertigt, vereint sie nahtlos Stil und Funktionalität und hält deine Getränke volle 24 Stunden eiskalt.
+
+Mit dem Skill:
+
+> Eine 750-ml-Flasche aus Edelstahl, die Getränke 24 Stunden kalt hält. Sie darf in die Spülmaschine.
+
+Gleiche Fakten, kein "neues Level", kein "nahtlos", kein "perfekter Begleiter". Die Beispiele zeigen typische Ausgaben und stammen nicht aus einem einzelnen Durchlauf.
+
+## Installation
+
+**Claude-App (Web, Desktop):** [anti-ai-slop.zip](https://github.com/CS15801/anti-ai-slop/raw/main/dist/anti-ai-slop.zip) herunterladen und in den Einstellungen von Claude als Skill hochladen. **Claude Code:** `git clone --depth 1 https://github.com/CS15801/anti-ai-slop.git && mkdir -p ~/.claude/skills && cp -r anti-ai-slop/skills/anti-ai-slop ~/.claude/skills/` ausführen. Danach `/anti-ai-slop` tippen oder Claude einfach bitten, den KI-Ton zu entfernen.
+
 ## Drei Modi
 
 | Modus | Beispielauftrag | Ergebnis |
@@ -14,27 +32,11 @@ Drei bestehende Skills stecken darin: [humanizer](https://github.com/blader/huma
 | Prüfen | "Markiere KI-Muster, schreib nichts um" | Mustername, zitierte Stelle, Vorschlag zur Korrektur |
 | UI entschlacken | "Diese Landingpage sieht vibecoded aus" | Audit, Gestaltungsrichtung zur Freigabe, dann neun Durchgänge am Code |
 
-Vorher:
+Redigieren eines vorhandenen Entwurfs:
 
-> Die Gallery 825 fungiert als Ausstellungsfläche der LAAA für zeitgenössische Kunst. Die Galerie verfügt über vier separate Bereiche und bietet mehr als 280 Quadratmeter.
-
-Nachher:
-
-> Die Gallery 825 ist die Ausstellungsfläche der LAAA für zeitgenössische Kunst. Sie hat vier Räume mit zusammen 280 Quadratmetern.
-
-## Installation
-
-**Claude Code**
-
-```bash
-git clone https://github.com/CS15801/anti-ai-slop.git
-mkdir -p ~/.claude/skills
-cp -r anti-ai-slop/skills/anti-ai-slop ~/.claude/skills/
-```
-
-**Claude im Web oder in der Desktop-App**
-
-Repo als ZIP herunterladen und entpacken. Den Ordner `skills/anti-ai-slop` einzeln wieder als ZIP packen und in den Einstellungen als Skill hochladen.
+> **Vorher:** Die Gallery 825 fungiert als Ausstellungsfläche der LAAA für zeitgenössische Kunst. Die Galerie verfügt über vier separate Bereiche und bietet mehr als 280 Quadratmeter.
+>
+> **Nachher:** Die Gallery 825 ist die Ausstellungsfläche der LAAA für zeitgenössische Kunst. Sie hat vier Räume mit zusammen 280 Quadratmetern.
 
 ## Verwendung
 
